@@ -1,0 +1,1992 @@
+openapi: 3.0.3
+info:
+  title: AfriPay African Fintech Platform API
+  version: 1.0.0
+  description: |
+    Complete REST API specification for **AfriPay** — an African multi-currency fintech
+    platform supporting double-entry wallets, peer-to-peer transfers, cryptocurrency trading,
+    flight booking, airtime & mobile data VTU, utility bill payments, KYC/AML compliance,
+    referrals, support tickets, and role-based administration.
+
+    ### Security & Reliability
+    - **Authentication:** Laravel Sanctum Bearer tokens (`Authorization: Bearer <token>`).
+    - **Idempotency:** Financial POST endpoints require a unique `X-Idempotency-Key` header (TTL 24h).
+    - **Rate Limits:** Auth 10/min/IP, Financial 20/min/user, General API 100/min/user, Admin 200/min/admin.
+    - **KYC Tiers:** Endpoints enforce `kyc:1`, `kyc:2`, or `kyc:3` verification levels.
+    - **Webhooks:** Verified via HMAC-SHA512 (`X-Paystack-Signature`) or `verifi-hash` (Flutterwave).
+  contact:
+    name: AfriPay API Engineering
+    email: api@afripay.com
+    url: https://afripay.com/developers
+  license:
+    name: Proprietary
+    url: https://afripay.com/terms
+
+servers:
+  - url: https://api.afripay.com/api/v1
+    description: Production API
+  - url: https://sandbox.api.afripay.com/api/v1
+    description: Sandbox API
+  - url: http://localhost:8000/api/v1
+    description: Local Development
+
+tags:
+  - name: auth
+    description: Registration, login, email verification, password reset, 2FA, and profile management
+  - name: wallets
+    description: Multi-currency wallets, double-entry funding, withdrawals, P2P transfers, and transaction ledger
+  - name: crypto
+    description: Cryptocurrency assets, live NGN/USD rates, buy/sell orders, deposit addresses, and withdrawals
+  - name: flights
+    description: African & international flight search, booking, ticket retrieval, and cancellations
+  - name: airtime
+    description: Instant telecom airtime top-up across MTN, Airtel, Glo, and 9mobile
+  - name: data
+    description: Mobile data bundle discovery and instant purchase
+  - name: bills
+    description: Electricity, cable TV, and internet bill validation and payment
+  - name: kyc
+    description: Tiered KYC verification (BVN, NIN, government ID upload, and status)
+  - name: notifications
+    description: Real-time user notifications and read-state management
+  - name: referrals
+    description: Referral links, invite tracking, and reward statistics
+  - name: support
+    description: Customer support tickets and threaded messaging
+  - name: webhooks
+    description: Cryptographically signed payment & KYC provider webhooks
+  - name: admin
+    description: Role-protected administrative operations, compliance queues, and platform settings
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: SanctumToken
+      description: Laravel Sanctum personal access token obtained from `/auth/login` or `/auth/register`.
+
+  parameters:
+    IdempotencyKey:
+      name: X-Idempotency-Key
+      in: header
+      required: true
+      description: Unique alphanumeric/UUID key (max 128 chars) preventing duplicate financial execution for 24 hours.
+      schema:
+        type: string
+        example: 550e8400-e29b-41d4-a716-446655440000
+    PageParam:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        example: 1
+    PerPageParam:
+      name: per_page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+        example: 20
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: An error occurred while processing your request.
+        error_code:
+          type: string
+          example: BAD_REQUEST
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            amount:
+              - The amount must be at least 100.00.
+
+    KycErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: KYC Level 2 (Tier 2 (Intermediate)) is required to access this feature.
+        error_code:
+          type: string
+          example: INSUFFICIENT_KYC_LEVEL
+        data:
+          type: object
+          properties:
+            current_kyc_level:
+              type: integer
+              example: 0
+            required_kyc_level:
+              type: integer
+              example: 2
+            required_tier:
+              type: string
+              example: Tier 2 (Intermediate)
+            upgrade_steps:
+              type: array
+              items:
+                type: string
+              example:
+                - Verify your BVN or NIN and provide your residential address
+            upgrade_endpoint:
+              type: string
+              example: /api/v1/kyc/submit
+
+    RateLimitErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Too many requests. Please slow down.
+        error_code:
+          type: string
+          example: RATE_LIMIT_EXCEEDED
+        retry_after_seconds:
+          type: integer
+          example: 42
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1042
+        first_name:
+          type: string
+          example: Amaka
+        last_name:
+          type: string
+          example: Nwosu
+        email:
+          type: string
+          format: email
+          example: amaka.nwosu@example.com
+        phone:
+          type: string
+          example: "+2348031234567"
+        country_code:
+          type: string
+          example: NG
+        kyc_level:
+          type: integer
+          minimum: 0
+          maximum: 3
+          example: 2
+        status:
+          type: string
+          enum: [active, suspended, pending]
+          example: active
+        two_factor_enabled:
+          type: boolean
+          example: true
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2026-01-15T10:30:00Z"
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-01-15T10:00:00Z"
+
+    Wallet:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 501
+        user_id:
+          type: integer
+          example: 1042
+        currency:
+          type: string
+          example: NGN
+        balance:
+          type: string
+          description: Ledger-computed authoritative decimal balance
+          example: "245000.50000000"
+        available_balance:
+          type: string
+          example: "245000.50000000"
+        locked_balance:
+          type: string
+          example: "0.00000000"
+        status:
+          type: string
+          enum: [active, frozen, closed]
+          example: active
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 88921
+        reference:
+          type: string
+          example: TXN-20261120-9A8B7C
+        type:
+          type: string
+          enum: [deposit, withdrawal, transfer, crypto_buy, crypto_sell, flight, airtime, data, bill, reversal]
+          example: transfer
+        amount:
+          type: string
+          example: "15000.00"
+        fee:
+          type: string
+          example: "50.00"
+        currency:
+          type: string
+          example: NGN
+        status:
+          type: string
+          enum: [pending, processing, completed, failed, reversed]
+          example: completed
+        description:
+          type: string
+          example: Transfer to Chidi Okafor
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-11-20T09:15:00Z"
+
+    CryptoOrder:
+      type: object
+      properties:
+        reference:
+          type: string
+          example: CRP-20261120-XY12Z
+        side:
+          type: string
+          enum: [buy, sell]
+          example: buy
+        symbol:
+          type: string
+          example: USDT
+        crypto_amount:
+          type: string
+          example: "100.00000000"
+        fiat_amount:
+          type: string
+          example: "162000.00"
+        rate:
+          type: string
+          example: "1620.00"
+        fee:
+          type: string
+          example: "1620.00"
+        status:
+          type: string
+          enum: [pending, completed, settled, cancelled, failed]
+          example: completed
+
+    FlightBooking:
+      type: object
+      properties:
+        reference:
+          type: string
+          example: FLT-20261120-AF77
+        pnr:
+          type: string
+          example: AF8K2M
+        airline:
+          type: string
+          example: Air Peace
+        origin:
+          type: string
+          example: LOS
+        destination:
+          type: string
+          example: ABV
+        departure_at:
+          type: string
+          format: date-time
+          example: "2026-12-01T07:30:00Z"
+        total_amount:
+          type: string
+          example: "145000.00"
+        currency:
+          type: string
+          example: NGN
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled]
+          example: confirmed
+
+    SupportTicket:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 304
+        reference:
+          type: string
+          example: TKT-20261120-0304
+        subject:
+          type: string
+          example: Delayed bank transfer inquiry
+        category:
+          type: string
+          enum: [transactions, kyc, crypto, flights, bills, security, other]
+          example: transactions
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+          example: high
+        status:
+          type: string
+          enum: [open, pending, resolved, closed]
+          example: open
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-11-20T08:40:00Z"
+
+  responses:
+    Unauthorized:
+      description: Authentication token is missing, expired, or invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: Unauthenticated.
+            error_code: UNAUTHENTICATED
+    Forbidden:
+      description: Authenticated user lacks required role, permission, or KYC level.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KycErrorResponse'
+    ValidationError:
+      description: Request payload failed validation rules.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: Rate limit exceeded. Check Retry-After header.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          example: 45
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RateLimitErrorResponse'
+
+paths:
+  # =========================================================================
+  # AUTH
+  # =========================================================================
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Register a new AfriPay account
+      description: Creates a new customer account, provisions a default NGN wallet, and sends email verification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, email, phone, password, password_confirmation]
+              properties:
+                first_name:
+                  type: string
+                  example: Amaka
+                last_name:
+                  type: string
+                  example: Nwosu
+                email:
+                  type: string
+                  format: email
+                  example: amaka.nwosu@example.com
+                phone:
+                  type: string
+                  example: "+2348031234567"
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  example: Str0ngP@ssword!
+                password_confirmation:
+                  type: string
+                  format: password
+                  example: Str0ngP@ssword!
+                country_code:
+                  type: string
+                  example: NG
+                referral_code:
+                  type: string
+                  nullable: true
+                  example: AFRI2026
+      responses:
+        '201':
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+                      token:
+                        type: string
+                        example: 1|xY9zAbCdEfGhIjKlMnOpQrStUvWxYz123456
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Authenticate with email or phone and password
+      description: Returns a Sanctum Bearer token or prompts for 2FA TOTP challenge if enabled. Locks account after 5 failed attempts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: amaka.nwosu@example.com
+                phone:
+                  type: string
+                  example: "+2348031234567"
+                password:
+                  type: string
+                  format: password
+                  example: Str0ngP@ssword!
+                totp_code:
+                  type: string
+                  description: Required when 2FA is enabled on the account
+                  example: "482910"
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                        example: 2|aBcDeFgHiJkLmNoPqRsTuVwXyZ987654
+                      user:
+                        $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '423':
+          description: Account locked after too many failed attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke current access token
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logged out successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Logged out successfully.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: Get authenticated user profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Authenticated user details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/forgot-password:
+    post:
+      tags: [auth]
+      summary: Send password reset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: amaka.nwosu@example.com
+      responses:
+        '200':
+          description: Reset link dispatched
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /auth/reset-password:
+    post:
+      tags: [auth]
+      summary: Reset password using reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, token, password, password_confirmation]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: amaka.nwosu@example.com
+                token:
+                  type: string
+                  example: 9f86d081884c7d659a2feaa0c55ad015
+                password:
+                  type: string
+                  format: password
+                  example: NewStr0ngP@ss!
+                password_confirmation:
+                  type: string
+                  format: password
+                  example: NewStr0ngP@ss!
+      responses:
+        '200':
+          description: Password reset and all prior sessions revoked
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /auth/verify-email/{id}/{hash}:
+    get:
+      tags: [auth]
+      summary: Verify user email via signed URL
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1042
+        - name: hash
+          in: path
+          required: true
+          schema:
+            type: string
+            example: a94a8fe5ccb19ba61c4c0873d391e987982fbbd3
+      responses:
+        '200':
+          description: Email verified
+        '403':
+          description: Invalid or expired signature
+
+  /profile:
+    get:
+      tags: [auth]
+      summary: Get full customer profile & bank accounts
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile returned
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [auth]
+      summary: Update profile details
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                  example: Amaka
+                last_name:
+                  type: string
+                  example: Nwosu
+                phone:
+                  type: string
+                  example: "+2348031234567"
+      responses:
+        '200':
+          description: Profile updated
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  # =========================================================================
+  # WALLETS & TRANSACTIONS
+  # =========================================================================
+  /wallets:
+    get:
+      tags: [wallets]
+      summary: List user wallets across all currencies
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of user wallets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Wallet'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /wallets/{walletId}/balance:
+    get:
+      tags: [wallets]
+      summary: Get authoritative ledger-derived wallet balance
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: walletId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 501
+      responses:
+        '200':
+          description: Authoritative balance calculated from double-entry ledger
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      wallet_id:
+                        type: integer
+                        example: 501
+                      currency:
+                        type: string
+                        example: NGN
+                      balance:
+                        type: string
+                        example: "245000.50000000"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /wallets/fund:
+    post:
+      tags: [wallets]
+      summary: Initiate wallet deposit
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, amount, currency]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 501
+                amount:
+                  type: number
+                  format: double
+                  example: 50000.00
+                currency:
+                  type: string
+                  example: NGN
+                provider:
+                  type: string
+                  enum: [paystack, flutterwave, mock]
+                  example: paystack
+      responses:
+        '201':
+          description: Deposit initialized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      reference:
+                        type: string
+                        example: DEP-20261120-AA11BB
+                      authorization_url:
+                        type: string
+                        example: https://checkout.paystack.com/xyz123
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /wallets/withdraw:
+    post:
+      tags: [wallets]
+      summary: Withdraw funds to a linked Nigerian/African bank account
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, amount, currency, account_number, bank_code]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 501
+                amount:
+                  type: number
+                  example: 25000.00
+                currency:
+                  type: string
+                  example: NGN
+                account_number:
+                  type: string
+                  example: "0123456789"
+                bank_code:
+                  type: string
+                  example: "058"
+                narration:
+                  type: string
+                  example: Savings withdrawal
+      responses:
+        '201':
+          description: Withdrawal queued and wallet debited atomically
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Transaction'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /wallets/transfer:
+    post:
+      tags: [wallets]
+      summary: Peer-to-peer transfer between AfriPay wallets
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from_wallet_id, amount, currency]
+              properties:
+                from_wallet_id:
+                  type: integer
+                  example: 501
+                recipient_email:
+                  type: string
+                  format: email
+                  example: chidi@example.com
+                amount:
+                  type: number
+                  example: 15000.00
+                currency:
+                  type: string
+                  example: NGN
+                narration:
+                  type: string
+                  example: Rent contribution
+      responses:
+        '201':
+          description: Balanced double-entry transfer completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Transaction'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /wallets/transactions:
+    get:
+      tags: [wallets]
+      summary: Paginated wallet transaction history
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: wallet_id
+          in: query
+          schema:
+            type: integer
+            example: 501
+      responses:
+        '200':
+          description: Transaction history retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Transaction'
+
+  /transactions/{reference}:
+    get:
+      tags: [wallets]
+      summary: Get detailed transaction receipt by reference
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema:
+            type: string
+            example: TXN-20261120-9A8B7C
+      responses:
+        '200':
+          description: Transaction detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Transaction'
+
+  # =========================================================================
+  # CRYPTO
+  # =========================================================================
+  /crypto/assets:
+    get:
+      tags: [crypto]
+      summary: List supported crypto assets (BTC, ETH, USDT)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Supported assets list
+
+  /crypto/rates:
+    get:
+      tags: [crypto]
+      summary: Live crypto buy/sell rates in NGN and USD
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current cached crypto market rates with expiry timestamps
+
+  /crypto/buy:
+    post:
+      tags: [crypto]
+      summary: Buy cryptocurrency using fiat wallet balance
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, symbol, amount_ngn]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 501
+                symbol:
+                  type: string
+                  enum: [BTC, ETH, USDT]
+                  example: USDT
+                amount_ngn:
+                  type: number
+                  example: 162000.00
+                rate_id:
+                  type: integer
+                  nullable: true
+                  example: 44
+      responses:
+        '201':
+          description: Crypto buy order executed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/CryptoOrder'
+
+  /crypto/sell:
+    post:
+      tags: [crypto]
+      summary: Sell cryptocurrency to NGN wallet
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, symbol, amount]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 502
+                fiat_wallet_id:
+                  type: integer
+                  example: 501
+                symbol:
+                  type: string
+                  enum: [BTC, ETH, USDT]
+                  example: USDT
+                amount:
+                  type: number
+                  example: 100.00
+      responses:
+        '201':
+          description: Crypto sell order executed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/CryptoOrder'
+
+  /crypto/deposit/address:
+    post:
+      tags: [crypto]
+      summary: Generate or fetch unique user crypto deposit address per network
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [symbol, network]
+              properties:
+                symbol:
+                  type: string
+                  example: USDT
+                network:
+                  type: string
+                  enum: [TRC20, ERC20, BEP20, BTC]
+                  example: TRC20
+      responses:
+        '200':
+          description: Unique deposit address returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      symbol:
+                        type: string
+                        example: USDT
+                      network:
+                        type: string
+                        example: TRC20
+                      address:
+                        type: string
+                        example: TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE
+
+  /crypto/withdraw:
+    post:
+      tags: [crypto]
+      summary: Withdraw cryptocurrency to an external wallet address
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, symbol, network, amount, address]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 502
+                symbol:
+                  type: string
+                  example: USDT
+                network:
+                  type: string
+                  example: TRC20
+                amount:
+                  type: number
+                  example: 250.00
+                address:
+                  type: string
+                  example: TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE
+      responses:
+        '201':
+          description: Crypto withdrawal initiated (flagged for AML if > USDT 10,000)
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /crypto/portfolio:
+    get:
+      tags: [crypto]
+      summary: Get user crypto holdings and NGN/USD valuation
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Portfolio overview
+
+  # =========================================================================
+  # FLIGHTS
+  # =========================================================================
+  /flights/search:
+    post:
+      tags: [flights]
+      summary: Search available flights
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origin, destination, departure_date, passengers]
+              properties:
+                origin:
+                  type: string
+                  example: LOS
+                destination:
+                  type: string
+                  example: NBO
+                departure_date:
+                  type: string
+                  format: date
+                  example: "2026-12-15"
+                return_date:
+                  type: string
+                  format: date
+                  nullable: true
+                  example: "2026-12-22"
+                passengers:
+                  type: integer
+                  minimum: 1
+                  example: 1
+                cabin_class:
+                  type: string
+                  enum: [economy, premium_economy, business, first]
+                  example: economy
+      responses:
+        '200':
+          description: Available flight offers returned
+
+  /flights/book:
+    post:
+      tags: [flights]
+      summary: Book a selected flight offer using AfriPay wallet
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offer_id, wallet_id, passengers]
+              properties:
+                offer_id:
+                  type: string
+                  example: off_0000A1B2C3D4
+                wallet_id:
+                  type: integer
+                  example: 501
+                passengers:
+                  type: array
+                  items:
+                    type: object
+                    required: [first_name, last_name, date_of_birth, passport_number]
+                    properties:
+                      first_name:
+                        type: string
+                        example: Amaka
+                      last_name:
+                        type: string
+                        example: Nwosu
+                      date_of_birth:
+                        type: string
+                        format: date
+                        example: "1992-05-14"
+                      passport_number:
+                        type: string
+                        example: A12345678
+      responses:
+        '201':
+          description: Flight booked and PNR issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/FlightBooking'
+
+  /flights/bookings:
+    get:
+      tags: [flights]
+      summary: List user flight bookings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User flight bookings
+
+  /flights/bookings/{reference}/cancel:
+    post:
+      tags: [flights]
+      summary: Cancel a flight booking
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema:
+            type: string
+            example: FLT-20261120-AF77
+      responses:
+        '200':
+          description: Booking cancelled
+
+  # =========================================================================
+  # AIRTIME & DATA
+  # =========================================================================
+  /airtime/providers:
+    get:
+      tags: [airtime]
+      summary: List Nigerian telecom airtime providers
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Telecom providers (MTN, Airtel, Glo, 9mobile)
+
+  /airtime/purchase:
+    post:
+      tags: [airtime]
+      summary: Purchase instant mobile airtime
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, network, phone, amount]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 501
+                network:
+                  type: string
+                  enum: [mtn, airtel, glo, 9mobile]
+                  example: mtn
+                phone:
+                  type: string
+                  example: "08031234567"
+                amount:
+                  type: number
+                  minimum: 50
+                  example: 1000.00
+      responses:
+        '201':
+          description: Airtime delivered; auto-refunds if upstream provider fails
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /data/providers:
+    get:
+      tags: [data]
+      summary: List mobile data providers
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Data providers list
+
+  /data/packages:
+    get:
+      tags: [data]
+      summary: List available mobile data bundles
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Data bundle catalog
+
+  /data/purchase:
+    post:
+      tags: [data]
+      summary: Purchase mobile data bundle
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, package_id, phone]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 501
+                package_id:
+                  type: integer
+                  example: 12
+                phone:
+                  type: string
+                  example: "08031234567"
+      responses:
+        '201':
+          description: Data bundle activated
+
+  # =========================================================================
+  # BILLS
+  # =========================================================================
+  /bills/categories:
+    get:
+      tags: [bills]
+      summary: List bill payment categories (Electricity, Cable TV, Internet)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bill categories returned
+
+  /bills/providers:
+    get:
+      tags: [bills]
+      summary: List billers across all categories
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bill providers list
+
+  /bills/validate:
+    post:
+      tags: [bills]
+      summary: Validate meter number, smartcard, or customer ID before payment
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, customer_id]
+              properties:
+                provider:
+                  type: string
+                  example: ikedc
+                customer_id:
+                  type: string
+                  example: "45012345678"
+                bill_type:
+                  type: string
+                  enum: [prepaid, postpaid]
+                  example: prepaid
+      responses:
+        '200':
+          description: Customer validated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      valid:
+                        type: boolean
+                        example: true
+                      customer_name:
+                        type: string
+                        example: Adebayo Ogunleye
+
+  /bills/pay:
+    post:
+      tags: [bills]
+      summary: Pay a validated utility bill
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_id, provider, customer_id, amount]
+              properties:
+                wallet_id:
+                  type: integer
+                  example: 501
+                provider:
+                  type: string
+                  example: ikedc
+                customer_id:
+                  type: string
+                  example: "45012345678"
+                bill_type:
+                  type: string
+                  example: prepaid
+                amount:
+                  type: number
+                  example: 5000.00
+      responses:
+        '201':
+          description: Bill paid and token (if prepaid electricity) returned
+
+  # =========================================================================
+  # KYC
+  # =========================================================================
+  /kyc/status:
+    get:
+      tags: [kyc]
+      summary: Retrieve user KYC tier and verification history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: KYC status retrieved
+
+  /kyc/submit:
+    post:
+      tags: [kyc]
+      summary: Submit BVN/NIN and identity details for tier upgrade
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [level]
+              properties:
+                level:
+                  type: integer
+                  enum: [1, 2, 3]
+                  example: 2
+                bvn:
+                  type: string
+                  pattern: '^\d{11}$'
+                  example: "12345678901"
+                nin:
+                  type: string
+                  pattern: '^\d{11}$'
+                  example: "12345678901"
+                date_of_birth:
+                  type: string
+                  format: date
+                  example: "1992-05-14"
+                address:
+                  type: string
+                  example: 14 Admiralty Way, Lekki Phase 1, Lagos
+      responses:
+        '201':
+          description: KYC verification submitted and sanctions-screened
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /kyc/upload-document:
+    post:
+      tags: [kyc]
+      summary: Upload encrypted government ID or proof of address
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [document_type, document]
+              properties:
+                document_type:
+                  type: string
+                  enum: [national_id, international_passport, drivers_license, utility_bill]
+                  example: national_id
+                document:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Document uploaded securely to private storage
+
+  # =========================================================================
+  # NOTIFICATIONS
+  # =========================================================================
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: List user notifications
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+      responses:
+        '200':
+          description: Notifications list
+
+  /notifications/{id}/read:
+    post:
+      tags: [notifications]
+      summary: Mark a notification as read
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "42"
+      responses:
+        '200':
+          description: Notification marked as read
+
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      summary: Mark all notifications as read
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: All notifications marked as read
+
+  # =========================================================================
+  # REFERRALS
+  # =========================================================================
+  /referrals:
+    get:
+      tags: [referrals]
+      summary: List invited referrals and reward statuses
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Referral records returned
+
+  /referrals/stats:
+    get:
+      tags: [referrals]
+      summary: Get total referrals count and earned rewards
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Referral summary metrics
+
+  /referrals/link:
+    get:
+      tags: [referrals]
+      summary: Get personalized referral code and shareable link
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Referral link generated
+
+  # =========================================================================
+  # SUPPORT
+  # =========================================================================
+  /support/tickets:
+    get:
+      tags: [support]
+      summary: List authenticated user's support tickets
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Support tickets retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SupportTicket'
+    post:
+      tags: [support]
+      summary: Open a new customer support ticket
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, category, message]
+              properties:
+                subject:
+                  type: string
+                  example: Pending bank withdrawal inquiry
+                category:
+                  type: string
+                  enum: [transactions, kyc, crypto, flights, bills, security, other]
+                  example: transactions
+                priority:
+                  type: string
+                  enum: [low, medium, high, urgent]
+                  example: high
+                message:
+                  type: string
+                  example: My withdrawal TXN-20261120-9A8B7C has been processing for 30 minutes.
+      responses:
+        '201':
+          description: Support ticket opened
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/SupportTicket'
+
+  /support/tickets/{id}/messages:
+    post:
+      tags: [support]
+      summary: Reply to an existing support ticket
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 304
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message:
+                  type: string
+                  example: Attached is my bank receipt reference.
+      responses:
+        '201':
+          description: Message posted to ticket thread
+
+  # =========================================================================
+  # WEBHOOKS
+  # =========================================================================
+  /webhooks/paystack:
+    post:
+      tags: [webhooks]
+      summary: Receive Paystack payment webhooks
+      description: Verified via HMAC-SHA512 using `X-Paystack-Signature`. Duplicate events are ignored idempotently.
+      parameters:
+        - name: X-Paystack-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            example: 9f4e7c6a...
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event:
+                  type: string
+                  example: charge.success
+                data:
+                  type: object
+                  example:
+                    reference: DEP-20261120-AA11BB
+                    amount: 5000000
+                    currency: NGN
+      responses:
+        '200':
+          description: Webhook acknowledged
+        '401':
+          description: Invalid HMAC-SHA512 signature
+
+  /webhooks/flutterwave:
+    post:
+      tags: [webhooks]
+      summary: Receive Flutterwave payment webhooks
+      parameters:
+        - name: verifi-hash
+          in: header
+          required: true
+          schema:
+            type: string
+            example: flw_secret_hash_value
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Webhook acknowledged
+        '401':
+          description: Invalid verifi-hash signature
+
+  # =========================================================================
+  # ADMIN
+  # =========================================================================
+  /admin/dashboard:
+    get:
+      tags: [admin]
+      summary: Admin platform overview KPIs
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Platform statistics and compliance alerts
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/users:
+    get:
+      tags: [admin]
+      summary: List all users with filters
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, suspended, pending]
+      responses:
+        '200':
+          description: Paginated users list
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/users/{userId}/suspend:
+    post:
+      tags: [admin]
+      summary: Suspend a user account and revoke all active sessions
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  example: AML compliance review hold
+      responses:
+        '200':
+          description: User suspended and audit log recorded
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/transactions:
+    get:
+      tags: [admin]
+      summary: List all platform transactions (Admin / Finance Admin)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Paginated transactions
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/transactions/{reference}/reverse:
+    post:
+      tags: [admin]
+      summary: Reverse a completed transaction via compensating ledger entries
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema:
+            type: string
+            example: TXN-20261120-9A8B7C
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  example: Confirmed duplicate debit
+      responses:
+        '200':
+          description: Transaction reversed with opposite ledger entries
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/kyc/queue:
+    get:
+      tags: [admin]
+      summary: List pending KYC verification submissions
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Pending KYC queue
+
+  /admin/kyc/{kycId}/approve:
+    post:
+      tags: [admin]
+      summary: Approve KYC verification and upgrade user's kyc_level
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: kycId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 88
+      responses:
+        '200':
+          description: KYC approved
+
+  /admin/kyc/{kycId}/reject:
+    post:
+      tags: [admin]
+      summary: Reject KYC verification with reason
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: kycId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 88
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  example: Government ID document is expired
+      responses:
+        '200':
+          description: KYC rejected
+
+  /admin/settings/{key}:
+    put:
+      tags: [admin]
+      summary: Update a platform setting (Super Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+            example: transfer_fee_flat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value:
+                  type: string
+                  example: "75"
+      responses:
+        '200':
+          description: Platform setting updated
+        '403':
+          $ref: '#/components/responses/Forbidden'

@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\AirtimePurchase;
+use App\Services\VtuService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class AirtimeController extends Controller
+{
+    public function __construct(
+        protected readonly VtuService $vtuService
+    ) {}
+
+    public function providers(): JsonResponse
+    {
+        return $this->success($this->vtuService->getProviders());
+    }
+
+    public function purchase(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'network'     => ['required_without:provider_id', 'nullable', 'string'],
+            'provider_id' => ['required_without:network', 'nullable'],
+            'phone'       => ['required_without:phone_number', 'nullable', 'string', 'regex:/^(\+?234|0)[789][01]\d{8}$/'],
+            'phone_number' => ['required_without:phone', 'nullable', 'string', 'regex:/^(\+?234|0)[789][01]\d{8}$/'],
+            'amount'      => ['required', 'numeric', 'min:50', 'max:50000'],
+        ]);
+
+        $network        = (string) ($validated['network'] ?? $validated['provider_id']);
+        $phone          = (string) ($validated['phone'] ?? $validated['phone_number']);
+        $idempotencyKey = $request->header('X-Idempotency-Key', (string) Str::uuid());
+
+        try {
+            $purchase = $this->vtuService->purchaseAirtime(
+                $request->user(),
+                $network,
+                $phone,
+                (string) $validated['amount'],
+                $idempotencyKey
+            );
+
+            return $this->created([
+                'id'                 => $purchase->id,
+                'uuid'               => $purchase->uuid,
+                'provider'           => $purchase->provider?->name,
+                'amount'             => (string) $purchase->amount,
+                'status'             => $purchase->status,
+                'reference'          => $purchase->transaction?->reference,
+                'provider_reference' => $purchase->provider_reference,
+                'created_at'         => $purchase->created_at?->toIso8601String(),
+            ], 'Airtime purchased successfully.');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 422);
+        }
+    }
+
+    public function history(Request $request): JsonResponse
+    {
+        $paginator = AirtimePurchase::with('provider', 'transaction')
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->paginate((int) $request->input('per_page', 15));
+
+        $items = collect($paginator->items())->map(fn ($p) => [
+            'id'         => $p->id,
+            'uuid'       => $p->uuid,
+            'provider'   => $p->provider?->name,
+            'amount'     => (string) $p->amount,
+            'status'     => $p->status,
+            'reference'  => $p->transaction?->reference,
+            'created_at' => $p->created_at?->toIso8601String(),
+        ]);
+
+        return $this->paginated($paginator, $items);
+    }
+}

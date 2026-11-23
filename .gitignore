@@ -1,0 +1,39 @@
+# macOS & Editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment & Secrets (NEVER commit real .env files)
+.env
+.env.*
+!.env.example
+
+# Dependencies
+vendor/
+node_modules/
+
+# Build outputs
+dist/
+build/
+.vite/
+
+# Local SQLite databases & runtime logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+**/storage/logs/*.log
+**/storage/framework/cache/*
+!**/storage/framework/cache/.gitignore
+**/storage/framework/sessions/*
+!**/storage/framework/sessions/.gitignore
+**/storage/framework/views/*
+!**/storage/framework/views/.gitignore
+**/bootstrap/cache/*.php
+!**/bootstrap/cache/.gitignore
+
+# Test caches
+.phpunit.result.cache
+coverage/
