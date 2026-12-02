@@ -15,9 +15,9 @@ interface BalanceCardProps {
 }
 
 const variantStyles = {
-  navy: 'bg-gradient-to-br from-brand-primary via-brand-secondary to-brand-primary text-white',
-  emerald: 'bg-gradient-to-br from-emerald-600 to-brand-accent text-white',
-  slate: 'bg-white text-brand-primary border border-slate-100',
+  navy: 'bg-gradient-to-br from-brand-primary via-brand-secondary to-brand-primary text-[#F7F5EF]',
+  emerald: 'bg-gradient-to-br from-brand-accent-dark via-brand-accent to-[#7FA58E] text-[#F7F5EF]',
+  slate: 'bg-[#FFFDF9] text-brand-primary border border-[#E5E2D8]',
 }
 
 const BalanceCard: React.FC<BalanceCardProps> = ({
@@ -46,7 +46,7 @@ const BalanceCard: React.FC<BalanceCardProps> = ({
             <div
               className={clsx(
                 'w-10 h-10 rounded-xl flex items-center justify-center',
-                isLight ? 'bg-emerald-50 text-brand-accent' : 'bg-white/10 text-brand-accent'
+                isLight ? 'bg-emerald-50 text-brand-accent-dark' : 'bg-white/15 text-[#F7F5EF]'
               )}
             >
               {icon}

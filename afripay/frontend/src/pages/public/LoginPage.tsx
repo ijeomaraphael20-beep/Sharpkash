@@ -129,7 +129,7 @@ const LoginPage: React.FC = () => {
         </form>
 
         <p className="text-center text-sm text-slate-600 mt-6">
-          Don&apos;t have an SharpKash account?{' '}
+          Don&apos;t have a SharpKash account?{' '}
           <Link to="/register" className="font-bold text-brand-accent hover:text-emerald-600">
             Get Started
           </Link>

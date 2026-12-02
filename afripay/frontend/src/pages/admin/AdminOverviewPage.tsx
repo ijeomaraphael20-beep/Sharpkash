@@ -85,15 +85,15 @@ const AdminOverviewPage: React.FC = () => {
                     <AreaChart data={volumeSeries}>
                       <defs>
                         <linearGradient id="adminVol" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                          <stop offset="5%" stopColor="#6B9079" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#6B9079" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                       <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <Tooltip />
-                      <Area type="monotone" dataKey="volume" stroke="#10B981" strokeWidth={2.5} fill="url(#adminVol)" />
+                      <Area type="monotone" dataKey="volume" stroke="#6B9079" strokeWidth={2.5} fill="url(#adminVol)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -113,7 +113,7 @@ const AdminOverviewPage: React.FC = () => {
                       <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <Tooltip />
-                      <Bar dataKey="value" fill="#1E3A5F" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="value" fill="#365445" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

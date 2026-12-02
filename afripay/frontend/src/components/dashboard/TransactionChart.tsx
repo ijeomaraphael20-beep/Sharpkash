@@ -65,15 +65,15 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
             <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="inflowGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="#6B9079" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#6B9079" stopOpacity={0.02} />
                 </linearGradient>
                 <linearGradient id="outflowGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#1E3A5F" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#1E3A5F" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="#365445" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#365445" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#ECE8DD" />
               <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <YAxis
                 tick={{ fontSize: 12, fill: '#64748b' }}
@@ -83,10 +83,10 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0A1628',
+                  backgroundColor: '#1E3228',
                   border: 'none',
                   borderRadius: '12px',
-                  color: '#fff',
+                  color: '#F7F5EF',
                   fontSize: '12px',
                 }}
                 formatter={(value: unknown) => [`₦${Number(value).toLocaleString()}`, '']}
@@ -95,7 +95,7 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
                 type="monotone"
                 dataKey="inflow"
                 name="Inflow"
-                stroke="#10B981"
+                stroke="#6B9079"
                 strokeWidth={2.5}
                 fill="url(#inflowGrad)"
               />
@@ -103,7 +103,7 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
                 type="monotone"
                 dataKey="outflow"
                 name="Outflow"
-                stroke="#1E3A5F"
+                stroke="#365445"
                 strokeWidth={2}
                 fill="url(#outflowGrad)"
               />
