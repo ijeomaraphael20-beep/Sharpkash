@@ -18,7 +18,7 @@ use RuntimeException;
 class EncryptionService
 {
     /**
-     * Sensitive fields encrypted across AfriPay models.
+     * Sensitive fields encrypted across SharpKash models.
      */
     public const SENSITIVE_FIELDS = [
         'bvn',

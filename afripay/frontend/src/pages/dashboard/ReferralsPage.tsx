@@ -36,8 +36,8 @@ const ReferralsPage: React.FC = () => {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'Join AfriPay — Banking Without Borders',
-          text: `Use my AfriPay referral code ${code} and earn rewards after your first transaction!`,
+          title: 'Join SharpKash — Banking Without Borders',
+          text: `Use my SharpKash referral code ${code} and earn rewards after your first transaction!`,
           url: referralLink,
         })
       } else {
@@ -53,7 +53,7 @@ const ReferralsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Referrals & Rewards"
-        subtitle="Invite friends to AfriPay and earn cash rewards for every verified signup"
+        subtitle="Invite friends to SharpKash and earn cash rewards for every verified signup"
       />
 
       <div className="gradient-bg text-white rounded-2xl shadow-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -149,7 +149,7 @@ const ReferralsPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             { step: '1', title: 'Share Your Link', desc: 'Send your personal link or referral code to friends and colleagues across Africa.' },
-            { step: '2', title: 'They Sign Up & Verify', desc: 'Your friend creates an AfriPay account and completes Tier 1 KYC verification.' },
+            { step: '2', title: 'They Sign Up & Verify', desc: 'Your friend creates an SharpKash account and completes Tier 1 KYC verification.' },
             { step: '3', title: 'Instant Cash Payout', desc: 'Once they complete a qualifying transaction, your reward credits automatically into your NGN wallet.' },
           ].map((item) => (
             <div key={item.step} className="p-4 rounded-xl bg-brand-light border border-slate-100">

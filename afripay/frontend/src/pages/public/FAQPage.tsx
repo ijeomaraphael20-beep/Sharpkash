@@ -4,12 +4,12 @@ import Navbar from '../../components/layout/Navbar'
 import Footer from '../../components/layout/Footer'
 
 const faqItems = [
-  { category: 'Wallets', q: 'How do I fund my NGN or USD wallet?', a: 'Go to Wallets → Fund Wallet. You can fund via dedicated virtual bank account transfer, debit card, or currency swap from another AfriPay wallet.' },
-  { category: 'Wallets', q: 'Are there monthly account maintenance fees?', a: 'No. AfriPay personal wallets carry zero monthly maintenance charges.' },
+  { category: 'Wallets', q: 'How do I fund my NGN or USD wallet?', a: 'Go to Wallets → Fund Wallet. You can fund via dedicated virtual bank account transfer, debit card, or currency swap from another SharpKash wallet.' },
+  { category: 'Wallets', q: 'Are there monthly account maintenance fees?', a: 'No. SharpKash personal wallets carry zero monthly maintenance charges.' },
   { category: 'Crypto', q: 'How long do USDT deposits take to confirm?', a: 'TRC20 deposits confirm in ~2 minutes (20 confirmations), BEP20 in ~1 minute, and ERC20 in ~3–5 minutes.' },
   { category: 'Crypto', q: 'Can I convert Bitcoin directly to Naira?', a: 'Yes. Use the Sell Crypto tab to convert BTC, ETH, or USDT directly into your NGN wallet at live institutional rates.' },
   { category: 'Flights', q: 'How do I receive my flight ticket after booking?', a: 'Immediately upon payment confirmation, your airline PNR and PDF e-ticket appear under Flights → My Bookings and are emailed to you.' },
-  { category: 'Bills', q: 'What if my electricity token does not appear immediately?', a: 'Tokens are stored permanently in your Transactions receipt view and also resent via SMS/email. If a DISCO times out, AfriPay auto-reverses funds within 5 minutes.' },
+  { category: 'Bills', q: 'What if my electricity token does not appear immediately?', a: 'Tokens are stored permanently in your Transactions receipt view and also resent via SMS/email. If a DISCO times out, SharpKash auto-reverses funds within 5 minutes.' },
   { category: 'Security', q: 'How do I upgrade from KYC Tier 1 to Tier 2?', a: 'Visit Settings → KYC Verification and upload a valid International Passport, NIN Slip, or Driver’s License alongside a clear selfie.' },
   { category: 'Referrals', q: 'When are referral bonuses paid out?', a: 'Bonuses are credited automatically once your invited friend completes Tier 1 KYC and executes their first qualifying transaction of ₦10,000+.' },
 ]
@@ -26,7 +26,7 @@ const FAQPage: React.FC = () => {
       <section className="gradient-bg text-white py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl font-black">Frequently Asked Questions</h1>
-          <p className="text-slate-300 mt-2">Clear answers to common questions about AfriPay</p>
+          <p className="text-slate-300 mt-2">Clear answers to common questions about SharpKash</p>
         </div>
       </section>
 

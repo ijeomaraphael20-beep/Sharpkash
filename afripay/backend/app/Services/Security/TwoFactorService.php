@@ -53,7 +53,7 @@ class TwoFactorService
     /**
      * Generate an otpauth:// URI compatible with Google Authenticator QR scanners.
      */
-    public function getProvisioningUri(string $accountName, string $secret, string $issuer = 'AfriPay'): string
+    public function getProvisioningUri(string $accountName, string $secret, string $issuer = 'SharpKash'): string
     {
         $label = rawurlencode($issuer) . ':' . rawurlencode($accountName);
 

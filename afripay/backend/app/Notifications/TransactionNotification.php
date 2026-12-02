@@ -33,7 +33,7 @@ class TransactionNotification extends Notification implements ShouldQueue
         $title    = $this->getTitle();
 
         $mail = (new MailMessage)
-            ->subject("AfriPay: {$title} ({$tx->reference})")
+            ->subject("SharpKash: {$title} ({$tx->reference})")
             ->greeting("Hello {$notifiable->first_name},")
             ->line($this->getSummaryMessage($amount, $currency))
             ->line("Reference: {$tx->reference}")
@@ -46,7 +46,7 @@ class TransactionNotification extends Notification implements ShouldQueue
 
         return $mail
             ->action('View Transaction', config('app.frontend_url') . '/transactions')
-            ->line('Thank you for using AfriPay.');
+            ->line('Thank you for using SharpKash.');
     }
 
     public function toArray(object $notifiable): array

@@ -63,7 +63,7 @@ describe('Customer Dashboard & Responsive Layout', () => {
         id: '1',
         first_name: 'Amina',
         last_name: 'Okafor',
-        email: 'amina@afripay.com',
+        email: 'amina@sharpkash.com',
         phone: '+2348031234567',
         kyc_level: 1,
         kyc_status: 'pending',

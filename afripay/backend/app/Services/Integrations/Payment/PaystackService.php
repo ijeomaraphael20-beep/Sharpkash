@@ -129,7 +129,7 @@ class PaystackService implements PaymentProviderInterface
 
         if (empty($recipientCode)) {
             $recipientCode = $this->createTransferRecipient([
-                'name' => $data['recipient_name'] ?? 'AfriPay Beneficiary',
+                'name' => $data['recipient_name'] ?? 'SharpKash Beneficiary',
                 'account_number' => $data['account_number'] ?? '',
                 'bank_code' => $data['bank_code'] ?? '',
                 'currency' => $currency,
@@ -140,7 +140,7 @@ class PaystackService implements PaymentProviderInterface
             'source' => 'balance',
             'amount' => (int) $data['amount'],
             'recipient' => $recipientCode,
-            'reason' => (string) ($data['narration'] ?? 'AfriPay Transfer'),
+            'reason' => (string) ($data['narration'] ?? 'SharpKash Transfer'),
             'reference' => $data['reference'],
             'currency' => $currency,
         ];

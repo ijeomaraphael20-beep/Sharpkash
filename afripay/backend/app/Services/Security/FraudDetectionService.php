@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * FraudDetectionService
  *
- * Real-time heuristic fraud scoring & anomaly detection engine for AfriPay:
+ * Real-time heuristic fraud scoring & anomaly detection engine for SharpKash:
  *   1. Multiple failed transactions in a short window (velocity check)
  *   2. Unusual transaction amount compared to user's historical average
  *   3. New/unrecognized device combined with high-value transaction

@@ -49,13 +49,13 @@ const RegisterPage: React.FC = () => {
       return
     }
     if (!form.terms_agreed) {
-      setError('You must agree to the AfriPay Terms of Service and Privacy Policy.')
+      setError('You must agree to the SharpKash Terms of Service and Privacy Policy.')
       return
     }
 
     try {
       await register(form)
-      toast.success('Account Created!', 'Welcome to AfriPay.')
+      toast.success('Account Created!', 'Welcome to SharpKash.')
       navigate('/dashboard')
     } catch (err) {
       const msg = getApiErrorMessage(err, 'Registration failed. Please check your details and try again.')
@@ -72,12 +72,12 @@ const RegisterPage: React.FC = () => {
             <ShieldCheck size={22} className="text-brand-accent" />
           </div>
           <span className="text-2xl font-extrabold text-brand-primary">
-            Afri<span className="text-brand-accent">Pay</span>
+            Sharp<span className="text-brand-accent">Kash</span>
           </span>
         </Link>
 
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-brand-primary">Create Your AfriPay Account</h1>
+          <h1 className="text-2xl font-bold text-brand-primary">Create Your SharpKash Account</h1>
           <p className="text-sm text-slate-500 mt-1">Open multi-currency wallets in under 2 minutes</p>
         </div>
 
@@ -160,7 +160,7 @@ const RegisterPage: React.FC = () => {
             leftIcon={<Gift size={16} />}
             value={form.referral_code}
             onChange={(e) => setForm({ ...form, referral_code: e.target.value })}
-            placeholder="e.g. AFRIPAY-2026"
+            placeholder="e.g. SHARPKASH-2026"
           />
 
           <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer pt-1">

@@ -165,7 +165,7 @@ const WalletsPage: React.FC = () => {
       toast.warning('No Transactions', `There are no ${selectedCurrency} transactions to export yet.`)
       return
     }
-    exportToCsv(`AfriPay-${selectedCurrency}-Statement.csv`, walletTxs as unknown as Record<string, unknown>[], [
+    exportToCsv(`SharpKash-${selectedCurrency}-Statement.csv`, walletTxs as unknown as Record<string, unknown>[], [
       { key: 'created_at', header: 'Date' },
       { key: 'reference', header: 'Reference' },
       { key: 'type', header: 'Type' },
@@ -395,7 +395,7 @@ const WalletsPage: React.FC = () => {
             />
           </div>
           <Input
-            label="Recipient AfriPay Tag / Email (Optional for self-swap)"
+            label="Recipient SharpKash Tag / Email (Optional for self-swap)"
             value={transferForm.recipient}
             onChange={(e) => setTransferForm({ ...transferForm, recipient: e.target.value })}
             placeholder="@username or email@example.com"

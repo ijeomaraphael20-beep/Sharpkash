@@ -29,8 +29,8 @@ class KycNotification extends Notification implements ShouldQueue
     {
         $approved = $this->status === 'approved';
         $subject  = $approved
-            ? "AfriPay: KYC Level {$this->verification->level} Approved"
-            : "AfriPay: KYC Verification Update";
+            ? "SharpKash: KYC Level {$this->verification->level} Approved"
+            : "SharpKash: KYC Verification Update";
 
         $mail = (new MailMessage)
             ->subject($subject)

@@ -26,7 +26,7 @@ const ContactPage: React.FC = () => {
       <Navbar />
       <section className="gradient-bg text-white py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-black">Contact AfriPay</h1>
+          <h1 className="text-4xl font-black">Contact SharpKash</h1>
           <p className="text-slate-300 mt-3 max-w-xl mx-auto">
             Have a question about wallets, enterprise APIs, or compliance? Our support team is here 24/7.
           </p>
@@ -37,8 +37,8 @@ const ContactPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 space-y-5">
             {[
-              { icon: <Mail size={20} />, title: 'Email Support', value: 'support@afripay.com', sub: 'Avg. reply time under 2 hours' },
-              { icon: <Phone size={20} />, title: '24/7 Toll-Free Hotline', value: '+234 800 AFRIPAY', sub: 'Nigeria, Ghana, Kenya & SA lines' },
+              { icon: <Mail size={20} />, title: 'Email Support', value: 'support@sharpkash.com', sub: 'Avg. reply time under 2 hours' },
+              { icon: <Phone size={20} />, title: '24/7 Toll-Free Hotline', value: '+234 800 SHARPKASH', sub: 'Nigeria, Ghana, Kenya & SA lines' },
               { icon: <MapPin size={20} />, title: 'Headquarters', value: '14 Victoria Island, Lagos', sub: 'Regional offices in Accra & Nairobi' },
               { icon: <Clock size={20} />, title: 'Operations Hours', value: '24/7/365 Live Desk', sub: 'Instant dispute & fraud desk' },
             ].map((item) => (

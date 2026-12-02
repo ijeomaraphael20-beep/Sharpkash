@@ -398,7 +398,7 @@ const SettingsPage: React.FC = () => {
         {activeTab === 'history' && (
           <EmptyState
             title="Active Session Authenticated"
-            description="Detailed multi-device session telemetry is synced from the AfriPay security audit log."
+            description="Detailed multi-device session telemetry is synced from the SharpKash security audit log."
             className="py-8"
           />
         )}

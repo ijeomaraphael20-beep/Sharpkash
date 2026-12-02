@@ -37,7 +37,7 @@ const AdminOverviewPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Admin Operations Overview"
-        subtitle="Real-time telemetry across AfriPay wallets, crypto desk, flights, and compliance"
+        subtitle="Real-time telemetry across SharpKash wallets, crypto desk, flights, and compliance"
         badge={<Badge variant="success" dot>Live</Badge>}
       />
 
@@ -102,7 +102,7 @@ const AdminOverviewPage: React.FC = () => {
 
             <div className="lg:col-span-5 bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-base font-bold text-brand-primary">Volume by Product Vertical</h2>
-              <p className="text-xs text-slate-500 mb-4">Distribution across AfriPay services</p>
+              <p className="text-xs text-slate-500 mb-4">Distribution across SharpKash services</p>
               {verticalBreakdown.length === 0 ? (
                 <EmptyState title="No vertical data yet" description="Product breakdown populates as users transact." className="py-10" />
               ) : (

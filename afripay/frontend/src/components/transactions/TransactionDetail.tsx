@@ -18,7 +18,7 @@ const TransactionDetail: React.FC<TransactionDetailProps> = ({ transaction, onCl
 
   const handleDownloadReceipt = () => {
     const receiptText = [
-      'AFRIPAY TRANSACTION RECEIPT',
+      'SHARPKASH TRANSACTION RECEIPT',
       '===========================',
       `Reference:   ${transaction.reference}`,
       `Date:        ${formatDate(transaction.created_at)}`,
@@ -28,14 +28,14 @@ const TransactionDetail: React.FC<TransactionDetailProps> = ({ transaction, onCl
       `Fee:         ${formatCurrency(transaction.fee, transaction.currency)}`,
       `Status:      ${transaction.status.toUpperCase()}`,
       '===========================',
-      'AfriPay Financial Technologies Ltd.',
+      'SharpKash Financial Technologies Ltd.',
     ].join('\n')
 
     const blob = new Blob([receiptText], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `AfriPay-Receipt-${transaction.reference}.txt`
+    a.download = `SharpKash-Receipt-${transaction.reference}.txt`
     a.click()
     URL.revokeObjectURL(url)
     toast.success('Receipt Downloaded', `Saved receipt for ${transaction.reference}`)
@@ -48,7 +48,7 @@ const TransactionDetail: React.FC<TransactionDetailProps> = ({ transaction, onCl
         <div className="bg-brand-primary text-white rounded-xl p-5 text-center">
           <div className="inline-flex items-center gap-1.5 text-emerald-400 text-xs font-semibold mb-2">
             <ShieldCheck size={16} />
-            AfriPay Verified Receipt
+            SharpKash Verified Receipt
           </div>
           <p className="text-3xl font-extrabold">
             {formatCurrency(transaction.amount, transaction.currency)}

@@ -59,7 +59,7 @@ describe('Authentication & Route Protection', () => {
     })
 
     renderWithProviders(<LoginPage />, '/login')
-    await user.type(screen.getByPlaceholderText('you@example.com'), 'ada@afripay.com')
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'ada@sharpkash.com')
     await user.type(screen.getByLabelText(/Password/i), 'WrongPass123')
     await user.click(screen.getByRole('button', { name: /Sign In/i }))
 
@@ -73,7 +73,7 @@ describe('Authentication & Route Protection', () => {
 
     await user.type(screen.getByLabelText(/First Name/i), 'Chidi')
     await user.type(screen.getByLabelText(/Last Name/i), 'Okonkwo')
-    await user.type(screen.getByLabelText(/Email Address/i), 'chidi@afripay.com')
+    await user.type(screen.getByLabelText(/Email Address/i), 'chidi@sharpkash.com')
     await user.type(screen.getByLabelText(/Phone Number/i), '+2348031234567')
     await user.type(screen.getByLabelText(/^Password$/i), 'SecurePass1!')
     await user.type(screen.getByLabelText(/Confirm Password/i), 'DifferentPass1!')

@@ -95,7 +95,7 @@ const SupportPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Help & Support"
-        subtitle="Track open disputes and chat directly with AfriPay support engineers"
+        subtitle="Track open disputes and chat directly with SharpKash support engineers"
         actions={
           <Button size="sm" leftIcon={<Plus size={16} />} onClick={() => setCreateOpen(true)}>
             New Support Ticket
@@ -157,7 +157,7 @@ const SupportPage: React.FC = () => {
                       <p>{msg.message}</p>
                     </div>
                     <span className="text-[11px] text-slate-400 mt-1">
-                      {msg.sender === 'user' ? 'You' : 'AfriPay Support'} • {formatDate(msg.created_at)}
+                      {msg.sender === 'user' ? 'You' : 'SharpKash Support'} • {formatDate(msg.created_at)}
                     </span>
                   </div>
                 ))}

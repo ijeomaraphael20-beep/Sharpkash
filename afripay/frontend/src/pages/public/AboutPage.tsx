@@ -19,7 +19,7 @@ const AboutPage: React.FC = () => {
             Building Africa&apos;s Borderless Financial Backbone
           </h1>
           <p className="text-slate-300 mt-4 max-w-2xl mx-auto text-lg leading-relaxed">
-            AfriPay empowers individuals and businesses across Africa to move money, invest in digital assets,
+            SharpKash empowers individuals and businesses across Africa to move money, invest in digital assets,
             book global travel, and pay everyday bills without friction.
           </p>
         </div>
@@ -45,19 +45,19 @@ const AboutPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center bg-white rounded-2xl shadow-lg p-8 lg:p-12">
           <div>
-            <h2 className="text-2xl font-bold text-brand-primary">Why We Started AfriPay</h2>
+            <h2 className="text-2xl font-bold text-brand-primary">Why We Started SharpKash</h2>
             <p className="text-slate-600 mt-4 leading-relaxed">
               Cross-border commerce and digital financial access in Africa have long been fragmented by high FX
               spreads, unreliable payment rails, and disconnected utility apps.
             </p>
             <p className="text-slate-600 mt-3 leading-relaxed">
-              Founded in Lagos with engineering hubs in Nairobi, Accra, and Cape Town, AfriPay unifies banking-grade
+              Founded in Lagos with engineering hubs in Nairobi, Accra, and Cape Town, SharpKash unifies banking-grade
               double-entry accounting, multi-currency liquidity, compliant crypto settlement, and lifestyle payments
               under one intuitive platform.
             </p>
             <div className="mt-6">
               <Link to="/register">
-                <Button rightIcon={<ArrowRight size={16} />}>Join AfriPay Today</Button>
+                <Button rightIcon={<ArrowRight size={16} />}>Join SharpKash Today</Button>
               </Link>
             </div>
           </div>

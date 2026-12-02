@@ -30,7 +30,7 @@ const LoginPage: React.FC = () => {
           : { phone: identifier.trim(), password }
       )
       const signedInUser = res.data.data.user
-      toast.success('Welcome Back!', 'Signed in to your AfriPay account.')
+      toast.success('Welcome Back!', 'Signed in to your SharpKash account.')
       navigate(
         signedInUser.role === 'admin' || signedInUser.role === 'super_admin'
           ? '/admin'
@@ -51,7 +51,7 @@ const LoginPage: React.FC = () => {
             <ShieldCheck size={22} className="text-brand-accent" />
           </div>
           <span className="text-2xl font-extrabold text-brand-primary">
-            Afri<span className="text-brand-accent">Pay</span>
+            Sharp<span className="text-brand-accent">Kash</span>
           </span>
         </Link>
 
@@ -129,7 +129,7 @@ const LoginPage: React.FC = () => {
         </form>
 
         <p className="text-center text-sm text-slate-600 mt-6">
-          Don&apos;t have an AfriPay account?{' '}
+          Don&apos;t have an SharpKash account?{' '}
           <Link to="/register" className="font-bold text-brand-accent hover:text-emerald-600">
             Get Started
           </Link>

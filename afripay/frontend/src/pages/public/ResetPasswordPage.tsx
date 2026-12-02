@@ -56,7 +56,7 @@ const ResetPasswordPage: React.FC = () => {
             <ShieldCheck size={22} className="text-brand-accent" />
           </div>
           <span className="text-2xl font-extrabold text-brand-primary">
-            Afri<span className="text-brand-accent">Pay</span>
+            Sharp<span className="text-brand-accent">Kash</span>
           </span>
         </Link>
 

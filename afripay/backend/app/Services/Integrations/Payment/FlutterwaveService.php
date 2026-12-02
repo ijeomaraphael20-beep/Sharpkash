@@ -55,7 +55,7 @@ class FlutterwaveService implements PaymentProviderInterface
     /**
      * Initialize a Flutterwave Standard Checkout payment.
      *
-     * Note: AfriPay internal amounts are passed in minor units (kobo/cents). Flutterwave v3
+     * Note: SharpKash internal amounts are passed in minor units (kobo/cents). Flutterwave v3
      * expects major units (e.g. NGN 1000.00), so we convert minor -> major automatically
      * unless `is_major_unit` is explicitly passed as true.
      *
@@ -74,12 +74,12 @@ class FlutterwaveService implements PaymentProviderInterface
             'redirect_url' => (string) ($data['callback_url'] ?? config('app.url') . '/payments/callback'),
             'customer' => [
                 'email' => $data['email'],
-                'name' => $data['name'] ?? 'AfriPay Customer',
+                'name' => $data['name'] ?? 'SharpKash Customer',
                 'phonenumber' => $data['phone'] ?? '',
             ],
             'customizations' => [
-                'title' => config('fintech.name', 'AfriPay') . ' Wallet Funding',
-                'description' => 'Fund your AfriPay wallet securely',
+                'title' => config('fintech.name', 'SharpKash') . ' Wallet Funding',
+                'description' => 'Fund your SharpKash wallet securely',
             ],
             'meta' => $data['metadata'] ?? [],
         ];
@@ -144,7 +144,7 @@ class FlutterwaveService implements PaymentProviderInterface
             'account_bank' => $data['bank_code'],
             'account_number' => $data['account_number'],
             'amount' => $amountMajor,
-            'narration' => (string) ($data['narration'] ?? 'AfriPay Transfer'),
+            'narration' => (string) ($data['narration'] ?? 'SharpKash Transfer'),
             'currency' => strtoupper((string) ($data['currency'] ?? 'NGN')),
             'reference' => $data['reference'],
             'debit_currency' => strtoupper((string) ($data['currency'] ?? 'NGN')),

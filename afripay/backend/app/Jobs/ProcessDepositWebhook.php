@@ -107,7 +107,7 @@ class ProcessDepositWebhook implements ShouldQueue
             $amountFormatted = number_format((float) $creditedTx->net_amount, 2);
             SendSmsNotification::dispatch(
                 $creditedTx->user->phone,
-                "AfriPay: Your deposit of {$creditedTx->currency_code} {$amountFormatted} ({$creditedTx->reference}) has been credited to your wallet."
+                "SharpKash: Your deposit of {$creditedTx->currency_code} {$amountFormatted} ({$creditedTx->reference}) has been credited to your wallet."
             );
         }
 

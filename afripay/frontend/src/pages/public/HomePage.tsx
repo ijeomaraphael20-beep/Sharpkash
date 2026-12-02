@@ -39,7 +39,7 @@ const services = [
   {
     icon: <Plane size={24} />,
     title: 'Flight Booking',
-    description: 'Search and book domestic, pan-African, and international flights directly from your AfriPay wallet.',
+    description: 'Search and book domestic, pan-African, and international flights directly from your SharpKash wallet.',
     badge: 'Instant E-Ticket',
   },
   {
@@ -108,8 +108,8 @@ const steps = [
 
 const faqs = [
   {
-    q: 'What is AfriPay and who can use it?',
-    a: 'AfriPay is an all-in-one African fintech super-app offering multi-currency wallets, crypto trading, flight booking, airtime/data top-ups, and bill payments. Residents of Nigeria, Ghana, Kenya, South Africa, Uganda, Tanzania, and Rwanda can register in minutes.',
+    q: 'What is SharpKash and who can use it?',
+    a: 'SharpKash is an all-in-one African fintech super-app offering multi-currency wallets, crypto trading, flight booking, airtime/data top-ups, and bill payments. Residents of Nigeria, Ghana, Kenya, South Africa, Uganda, Tanzania, and Rwanda can register in minutes.',
   },
   {
     q: 'How secure are my funds and personal information?',
@@ -120,7 +120,7 @@ const faqs = [
     a: 'Bank transfer deposits reflect within seconds via dedicated virtual account numbers. Withdrawals to any supported Nigerian or African bank account settle in under 60 seconds.',
   },
   {
-    q: 'Which cryptocurrencies and networks does AfriPay support?',
+    q: 'Which cryptocurrencies and networks does SharpKash support?',
     a: 'You can buy, sell, hold, and convert Bitcoin (BTC), Ethereum (ETH), and Tether (USDT). USDT deposits and withdrawals support TRC20, ERC20, and BEP20 networks.',
   },
   {
@@ -133,19 +133,19 @@ const faqs = [
   },
   {
     q: 'Do I earn cashback on airtime and data purchases?',
-    a: 'Yes, every airtime and data recharge on MTN, Airtel, Glo, and 9mobile automatically rewards you with up to 2% instant cashback directly into your AfriPay wallet.',
+    a: 'Yes, every airtime and data recharge on MTN, Airtel, Glo, and 9mobile automatically rewards you with up to 2% instant cashback directly into your SharpKash wallet.',
   },
   {
-    q: 'How do electricity tokens work on AfriPay?',
+    q: 'How do electricity tokens work on SharpKash?',
     a: 'Select your DISCO (IKEDC, EKEDC, AEDC, IBEDC, PHED, KEDCO), validate your meter number, and pay. Your 20-digit prepaid meter token is generated instantly on-screen and sent via email/SMS.',
   },
   {
-    q: 'How does the AfriPay Referral Program work?',
+    q: 'How does the SharpKash Referral Program work?',
     a: 'Share your unique referral link with friends. Once they verify KYC and complete their first qualifying transaction of ₦10,000+, both of you earn instant cash rewards.',
   },
   {
     q: 'How can I contact support if a transaction is delayed?',
-    a: 'Open a support ticket directly from your dashboard Support tab, email support@afripay.com, or call our 24/7 toll-free desk at +234 800 AFRIPAY.',
+    a: 'Open a support ticket directly from your dashboard Support tab, email support@sharpkash.com, or call our 24/7 toll-free desk at +234 800 SHARPKASH.',
   },
 ]
 
@@ -263,7 +263,7 @@ const HomePage: React.FC = () => {
             Every Financial Service You Need, Unified
           </h2>
           <p className="text-slate-600 mt-3">
-            Stop juggling six different apps. AfriPay combines digital banking, crypto liquidity, travel, and daily utilities.
+            Stop juggling six different apps. SharpKash combines digital banking, crypto liquidity, travel, and daily utilities.
           </p>
         </div>
 
@@ -301,7 +301,7 @@ const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-accent">
-              Why AfriPay
+              Why SharpKash
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-brand-primary mt-2">
               Engineered for Speed, Scale &amp; Reliability
@@ -362,7 +362,7 @@ const HomePage: React.FC = () => {
                 Protected by Institutional-Grade Financial Safeguards
               </h2>
               <p className="text-slate-300 mt-4 leading-relaxed">
-                Every transaction on AfriPay is recorded in an immutable double-entry ledger, monitored in
+                Every transaction on SharpKash is recorded in an immutable double-entry ledger, monitored in
                 real time by automated AML/fraud screening, and protected with multi-layer encryption.
               </p>
               <div className="mt-6 space-y-3">

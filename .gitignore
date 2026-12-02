@@ -18,6 +18,7 @@ node_modules/
 dist/
 build/
 .vite/
+*.zip
 
 # Local SQLite databases & runtime logs
 *.sqlite
@@ -25,6 +26,7 @@ build/
 *.db
 *.log
 **/storage/logs/*.log
+**/storage/app/private/*
 **/storage/framework/cache/*
 !**/storage/framework/cache/.gitignore
 **/storage/framework/sessions/*

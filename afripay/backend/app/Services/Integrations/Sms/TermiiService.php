@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Http;
  * Required Environment Variables:
  *   SMS_PROVIDER=termii
  *   TERMII_API_KEY=...
- *   TERMII_SENDER_ID=AfriPay
+ *   TERMII_SENDER_ID=SharpKash
  *   TERMII_BASE_URL=https://api.ng.termii.com/api
  *   TERMII_CHANNEL=dnd|generic|whatsapp
  *   TERMII_SANDBOX=true|false
@@ -43,7 +43,7 @@ class TermiiService implements SmsProviderInterface
         $this->sandbox = (bool) config('integrations.sms.termii.sandbox', config('integrations.sandbox_mode', true));
         $this->baseUrl = rtrim((string) config('integrations.sms.termii.base_url', 'https://api.ng.termii.com/api'), '/');
         $this->apiKey = (string) config('integrations.sms.termii.api_key', config('fintech.sms.termii.api_key', ''));
-        $this->senderId = (string) config('integrations.sms.termii.sender_id', config('fintech.sms.termii.sender_id', 'AfriPay'));
+        $this->senderId = (string) config('integrations.sms.termii.sender_id', config('fintech.sms.termii.sender_id', 'SharpKash'));
         $this->channel = (string) config('integrations.sms.termii.channel', 'dnd');
         $this->timeout = (int) config('integrations.timeout', 20);
     }
@@ -54,7 +54,7 @@ class TermiiService implements SmsProviderInterface
     public function sendOtp(string $phone, string $otp): bool
     {
         $message = sprintf(
-            'Your AfriPay verification code is %s. Valid for 10 minutes. Never share this code with anyone.',
+            'Your SharpKash verification code is %s. Valid for 10 minutes. Never share this code with anyone.',
             $otp
         );
 

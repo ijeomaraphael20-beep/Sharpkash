@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AfriPay Third-Party Integrations Configuration
+ * SharpKash Third-Party Integrations Configuration
  *
  * Centralizes provider selection, sandbox flags, credentials, endpoints,
  * timeouts, and mock controls for all external integrations.
@@ -90,7 +90,7 @@ return [
         'termii' => [
             'base_url' => env('TERMII_BASE_URL', 'https://api.ng.termii.com/api'),
             'api_key' => env('TERMII_API_KEY', ''),
-            'sender_id' => env('TERMII_SENDER_ID', 'AfriPay'),
+            'sender_id' => env('TERMII_SENDER_ID', 'SharpKash'),
             'channel' => env('TERMII_CHANNEL', 'dnd'),
             'sandbox' => filter_var(env('TERMII_SANDBOX', env('PLATFORM_SANDBOX_MODE', true)), FILTER_VALIDATE_BOOLEAN),
         ],

@@ -195,7 +195,7 @@ class AuthTest extends TestCase
         $setup = $twoFactor->setupForUser($user);
 
         $this->assertNotEmpty($setup['secret']);
-        $this->assertStringStartsWith('otpauth://totp/AfriPay:', $setup['qr_uri']);
+        $this->assertStringStartsWith('otpauth://totp/SharpKash:', $setup['qr_uri']);
         $this->assertCount(10, $setup['backup_codes']);
 
         $validCode = $twoFactor->getCurrentCode($setup['secret']);

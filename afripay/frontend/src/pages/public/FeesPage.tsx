@@ -7,14 +7,14 @@ import Badge from '../../components/ui/Badge'
 
 const feeSchedule = [
   { service: 'Wallet Account Opening & Maintenance', fee: 'Free', notes: 'NGN, USD, USDT, BTC, ETH' },
-  { service: 'AfriPay-to-AfriPay Instant Transfer', fee: 'Free', notes: 'Zero fees across all users' },
+  { service: 'SharpKash-to-SharpKash Instant Transfer', fee: 'Free', notes: 'Zero fees across all users' },
   { service: 'Bank Transfer Deposit (Virtual Account)', fee: '₦50 flat', notes: 'Capped at ₦50 regardless of amount' },
   { service: 'Bank Withdrawal (NGN)', fee: '₦50 flat', notes: 'Settles in under 60 seconds' },
   { service: 'Crypto Buy / Sell (BTC, ETH, USDT)', fee: '0.50%', notes: 'Live institutional liquidity spread' },
   { service: 'USDT Withdrawal (TRC20 / BEP20 / ERC20)', fee: '1.0 / 0.8 / 8.5 USDT', notes: 'Standard blockchain network fee' },
   { service: 'Airtime & Data Top-ups', fee: 'Free (2% Cashback)', notes: 'MTN, Airtel, Glo, 9mobile' },
   { service: 'Electricity & Cable TV Bills', fee: '₦100 flat', notes: 'Instant meter token & bouquet activation' },
-  { service: 'Flight Bookings', fee: '0% AfriPay Markup', notes: 'Direct airline fare + statutory taxes' },
+  { service: 'Flight Bookings', fee: '0% SharpKash Markup', notes: 'Direct airline fare + statutory taxes' },
 ]
 
 const FeesPage: React.FC = () => (
@@ -56,7 +56,7 @@ const FeesPage: React.FC = () => (
 
       <div className="text-center mt-10">
         <Link to="/register">
-          <Button size="lg">Open Your Free AfriPay Account</Button>
+          <Button size="lg">Open Your Free SharpKash Account</Button>
         </Link>
       </div>
     </main>

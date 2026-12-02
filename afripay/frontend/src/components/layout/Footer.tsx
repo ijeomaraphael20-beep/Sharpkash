@@ -5,7 +5,7 @@ import { toast } from '../../hooks/useToast'
 
 const Footer: React.FC = () => {
   const handleSocial = (network: string) => {
-    toast.info('Social Link', `Follow AfriPay on ${network} @afripayhq`)
+    toast.info('Social Link', `Follow SharpKash on ${network} @afripayhq`)
   }
 
   return (
@@ -19,7 +19,7 @@ const Footer: React.FC = () => {
                 <ShieldCheck size={20} className="text-brand-primary" strokeWidth={2.5} />
               </div>
               <span className="text-xl font-extrabold text-white">
-                Afri<span className="text-brand-accent">Pay</span>
+                Sharp<span className="text-brand-accent">Kash</span>
               </span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
@@ -33,11 +33,11 @@ const Footer: React.FC = () => {
               </p>
               <p className="flex items-center gap-2">
                 <Mail size={14} className="text-brand-accent" />
-                support@afripay.com
+                support@sharpkash.com
               </p>
               <p className="flex items-center gap-2">
                 <Phone size={14} className="text-brand-accent" />
-                +234 800 AFRIPAY (237-4729)
+                +234 800 SHARPKASH (237-4729)
               </p>
             </div>
           </div>
@@ -58,7 +58,7 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="text-white font-semibold text-sm mb-4">Company</h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/about" className="hover:text-brand-accent transition-colors">About AfriPay</Link></li>
+              <li><Link to="/about" className="hover:text-brand-accent transition-colors">About SharpKash</Link></li>
               <li><Link to="/fees" className="hover:text-brand-accent transition-colors">Pricing &amp; Fees</Link></li>
               <li><Link to="/help" className="hover:text-brand-accent transition-colors">Help Center</Link></li>
               <li><Link to="/faq" className="hover:text-brand-accent transition-colors">FAQ</Link></li>
@@ -90,7 +90,7 @@ const Footer: React.FC = () => {
         </div>
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>&copy; {new Date().getFullYear()} AfriPay Financial Technologies Ltd. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} SharpKash Financial Technologies Ltd. All rights reserved.</p>
           <div className="flex items-center gap-2">
             <Globe size={14} className="text-brand-accent" />
             <span>Licensed &amp; Regulated across 7+ African Markets • PCI-DSS Level 1</span>

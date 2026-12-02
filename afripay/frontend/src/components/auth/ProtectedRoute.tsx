@@ -15,7 +15,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-brand-light gap-3">
         <Spinner size="lg" color="accent" />
-        <p className="text-sm text-slate-500 font-medium">Loading your AfriPay workspace...</p>
+        <p className="text-sm text-slate-500 font-medium">Loading your SharpKash workspace...</p>
       </div>
     )
   }

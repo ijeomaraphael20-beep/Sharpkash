@@ -19,7 +19,7 @@ const AMLPolicyPage: React.FC = () => (
       <div className="bg-white rounded-2xl shadow-lg p-8 space-y-6 text-sm text-slate-700 leading-relaxed">
         <section>
           <h2 className="text-lg font-bold text-brand-primary mb-2">1. Customer Due Diligence (CDD &amp; KYC)</h2>
-          <p>AfriPay enforces tiered Know Your Customer (KYC) verification across Tier 1 (BVN/NIN), Tier 2 (Government ID + Liveness Selfie), and Tier 3 (Verified Proof of Address &amp; Source of Funds).</p>
+          <p>SharpKash enforces tiered Know Your Customer (KYC) verification across Tier 1 (BVN/NIN), Tier 2 (Government ID + Liveness Selfie), and Tier 3 (Verified Proof of Address &amp; Source of Funds).</p>
         </section>
         <section>
           <h2 className="text-lg font-bold text-brand-primary mb-2">2. Transaction Monitoring &amp; Risk Scoring</h2>
@@ -27,7 +27,7 @@ const AMLPolicyPage: React.FC = () => (
         </section>
         <section>
           <h2 className="text-lg font-bold text-brand-primary mb-2">3. Suspicious Activity Reporting (STR)</h2>
-          <p>Where prohibited activity is suspected, AfriPay&apos;s Compliance Officer files mandatory Suspicious Transaction Reports with relevant Financial Intelligence Units (NFIU, FIC, FRC) in full compliance with local and FATF standards.</p>
+          <p>Where prohibited activity is suspected, SharpKash&apos;s Compliance Officer files mandatory Suspicious Transaction Reports with relevant Financial Intelligence Units (NFIU, FIC, FRC) in full compliance with local and FATF standards.</p>
         </section>
       </div>
     </main>

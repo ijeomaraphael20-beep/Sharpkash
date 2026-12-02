@@ -13,11 +13,11 @@ class PlatformSettingsSeeder extends Seeder
 
         $settings = [
             // General
-            ['key' => 'platform.name', 'value' => 'AfriPay', 'type' => 'string', 'group' => 'general', 'description' => 'Platform display name', 'is_public' => true],
+            ['key' => 'platform.name', 'value' => 'SharpKash', 'type' => 'string', 'group' => 'general', 'description' => 'Platform display name', 'is_public' => true],
             ['key' => 'platform.default_currency', 'value' => 'NGN', 'type' => 'string', 'group' => 'general', 'description' => 'Default fiat currency code', 'is_public' => true],
             ['key' => 'platform.sandbox_mode', 'value' => 'true', 'type' => 'boolean', 'group' => 'general', 'description' => 'Enable sandbox/mock providers globally', 'is_public' => true],
             ['key' => 'platform.maintenance_mode', 'value' => 'false', 'type' => 'boolean', 'group' => 'general', 'description' => 'Put API and dashboard into maintenance mode', 'is_public' => true],
-            ['key' => 'platform.support_email', 'value' => 'support@afripay.com', 'type' => 'string', 'group' => 'general', 'description' => 'Customer support email address', 'is_public' => true],
+            ['key' => 'platform.support_email', 'value' => 'support@sharpkash.com', 'type' => 'string', 'group' => 'general', 'description' => 'Customer support email address', 'is_public' => true],
             ['key' => 'platform.supported_countries', 'value' => json_encode(['NG', 'GH', 'KE', 'ZA', 'UG', 'TZ', 'RW']), 'type' => 'json', 'group' => 'general', 'description' => 'Active ISO-2 country codes', 'is_public' => true],
 
             // Fees

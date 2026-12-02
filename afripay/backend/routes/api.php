@@ -28,7 +28,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes - AfriPay v1
+| API Routes - SharpKash v1
 |--------------------------------------------------------------------------
 */
 
@@ -37,7 +37,7 @@ Route::prefix('v1')->group(function () {
     Route::get('health', fn () => response()->json([
         'success'   => true,
         'status'    => 'healthy',
-        'service'   => config('app.name', 'AfriPay'),
+        'service'   => config('app.name', 'SharpKash'),
         'timestamp' => now()->toIso8601String(),
     ]));
 

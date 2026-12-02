@@ -99,7 +99,7 @@ const FlightsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Flight Booking"
-        subtitle="Book domestic, pan-African, and international flights directly from your AfriPay wallet"
+        subtitle="Book domestic, pan-African, and international flights directly from your SharpKash wallet"
       />
 
       <FlightSearchForm onSearch={handleSearch} loading={searching} />
@@ -115,7 +115,7 @@ const FlightsPage: React.FC = () => {
             <h2 className="text-base font-bold text-brand-primary">
               Available Flights ({results.length})
             </h2>
-            <span className="text-xs text-slate-500">Direct GDS pricing • Zero AfriPay markup</span>
+            <span className="text-xs text-slate-500">Direct GDS pricing • Zero SharpKash markup</span>
           </div>
           {results.length === 0 ? (
             <div className="bg-white rounded-xl shadow-lg">
@@ -150,7 +150,7 @@ const FlightsPage: React.FC = () => {
         ) : bookings.length === 0 ? (
           <EmptyState
             title="No flight bookings yet"
-            description="Search for a flight above to book your next trip with your AfriPay wallet."
+            description="Search for a flight above to book your next trip with your SharpKash wallet."
             className="py-8"
           />
         ) : (
@@ -257,7 +257,7 @@ const FlightsPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Payment Method</span>
-                <span className="font-semibold text-brand-primary">AfriPay Wallet</span>
+                <span className="font-semibold text-brand-primary">SharpKash Wallet</span>
               </div>
               <div className="flex justify-between pt-3 border-t border-slate-200 text-base font-extrabold">
                 <span>Total Amount</span>

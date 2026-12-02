@@ -27,7 +27,7 @@ const PrivacyPage: React.FC = () => (
         </section>
         <section>
           <h2 className="text-lg font-bold text-brand-primary mb-2">4. Your Privacy Rights</h2>
-          <p>You may request access to, correction of, or export of your personal data at any time by contacting privacy@afripay.com, subject to statutory financial record retention periods (minimum 5 years).</p>
+          <p>You may request access to, correction of, or export of your personal data at any time by contacting privacy@sharpkash.com, subject to statutory financial record retention periods (minimum 5 years).</p>
         </section>
       </div>
     </main>

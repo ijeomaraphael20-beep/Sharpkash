@@ -27,7 +27,7 @@ return [
     ],
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'noreply@afripay.com'),
-        'name'    => env('MAIL_FROM_NAME', 'AfriPay'),
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@sharpkash.com'),
+        'name'    => env('MAIL_FROM_NAME', 'SharpKash'),
     ],
 ];

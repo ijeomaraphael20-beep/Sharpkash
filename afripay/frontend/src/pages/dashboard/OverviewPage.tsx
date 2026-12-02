@@ -115,7 +115,7 @@ const OverviewPage: React.FC = () => {
       ) : walletsQuery.isError ? (
         <ErrorMessage
           title="Unable to Load Wallet Balances"
-          message="We could not retrieve your authoritative ledger balances from AfriPay servers."
+          message="We could not retrieve your authoritative ledger balances from SharpKash servers."
           onRetry={() => walletsQuery.refetch()}
         />
       ) : (

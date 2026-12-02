@@ -1,4 +1,4 @@
-// Core types for AfriPay
+// Core types for SharpKash
 
 export interface User {
   id: string

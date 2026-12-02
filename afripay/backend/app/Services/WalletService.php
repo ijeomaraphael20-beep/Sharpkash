@@ -516,7 +516,7 @@ class WalletService
                 'account_number' => (string) $bankAccount->account_number,
                 'bank_code'      => $bankAccount->bank_code,
                 'amount'         => (int) bcmul($amt, '100', 0),
-                'narration'      => "AfriPay Withdrawal {$reference}",
+                'narration'      => "SharpKash Withdrawal {$reference}",
                 'reference'      => $reference,
                 'recipient_name' => $bankAccount->account_name,
             ]);

@@ -372,7 +372,7 @@ class DuffelFlightService implements FlightProviderInterface
     }
 
     /**
-     * Normalize Duffel offer into AfriPay's unified flight offer schema.
+     * Normalize Duffel offer into SharpKash's unified flight offer schema.
      *
      * @param  array<string, mixed> $offer
      * @return array<string, mixed>

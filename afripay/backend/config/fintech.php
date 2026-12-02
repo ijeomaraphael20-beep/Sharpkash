@@ -4,11 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | AfriPay Platform Configuration
+    | SharpKash Platform Configuration
     |--------------------------------------------------------------------------
     */
 
-    'name' => env('PLATFORM_NAME', 'AfriPay'),
+    'name' => env('PLATFORM_NAME', 'SharpKash'),
 
     'sandbox_mode' => env('SANDBOX_MODE', true),
 
@@ -155,7 +155,7 @@ return [
         'provider'  => env('SMS_PROVIDER', 'sandbox'),
         'termii'    => [
             'api_key'   => env('TERMII_API_KEY'),
-            'sender_id' => env('TERMII_SENDER_ID', 'AfriPay'),
+            'sender_id' => env('TERMII_SENDER_ID', 'SharpKash'),
             'base_url'  => 'https://api.ng.termii.com/api',
         ],
     ],

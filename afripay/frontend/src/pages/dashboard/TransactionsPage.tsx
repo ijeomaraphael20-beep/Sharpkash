@@ -49,7 +49,7 @@ const TransactionsPage: React.FC = () => {
       toast.warning('Nothing to Export', 'No transactions match your current filters.')
       return
     }
-    exportToCsv('AfriPay-Transactions.csv', transactions as unknown as Record<string, unknown>[], [
+    exportToCsv('SharpKash-Transactions.csv', transactions as unknown as Record<string, unknown>[], [
       { key: 'created_at', header: 'Date' },
       { key: 'reference', header: 'Reference' },
       { key: 'type', header: 'Type' },

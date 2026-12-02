@@ -33,7 +33,7 @@ const Navbar: React.FC = () => {
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-extrabold tracking-tight text-white">
-                Afri<span className="text-brand-accent">Pay</span>
+                Sharp<span className="text-brand-accent">Kash</span>
               </span>
               <span className="text-[10px] text-slate-400 -mt-1 tracking-wider uppercase">
                 Banking Without Borders

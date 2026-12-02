@@ -59,7 +59,7 @@ class ReloadlyService implements VtuProviderInterface
     }
 
     /**
-     * Fetch supported operators across AfriPay's primary African markets (NG, GH, KE, ZA, UG, TZ, RW).
+     * Fetch supported operators across SharpKash's primary African markets (NG, GH, KE, ZA, UG, TZ, RW).
      *
      * @return array<int, array{code: string, name: string, country: string, logo: ?string, data_supported: bool}>
      */

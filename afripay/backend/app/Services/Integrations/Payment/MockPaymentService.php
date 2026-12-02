@@ -115,7 +115,7 @@ class MockPaymentService implements PaymentProviderInterface
             'amount' => (int) ($data['amount'] ?? 0),
             'account_number' => $data['account_number'] ?? '',
             'bank_code' => $data['bank_code'] ?? '',
-            'narration' => $data['narration'] ?? 'AfriPay Sandbox Transfer',
+            'narration' => $data['narration'] ?? 'SharpKash Sandbox Transfer',
             'status' => 'success',
             'created_at' => now()->toIso8601String(),
         ];

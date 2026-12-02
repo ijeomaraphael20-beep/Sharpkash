@@ -203,7 +203,7 @@ class SessionSecurityService
             'type'       => 'new_device_login',
             'title'      => 'New Device Login Detected',
             'message'    => sprintf(
-                'A login to your AfriPay account was detected from a new device (IP: %s, Location: %s). If this was not you, change your password immediately.',
+                'A login to your SharpKash account was detected from a new device (IP: %s, Location: %s). If this was not you, change your password immediately.',
                 $loginEntry['ip_address'],
                 $loginEntry['location']
             ),

@@ -37,7 +37,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div>
             <span className="text-lg font-extrabold tracking-tight block leading-none">
-              Afri<span className="text-brand-accent">Pay</span>
+              Sharp<span className="text-brand-accent">Kash</span>
             </span>
             <span className="text-[10px] text-slate-400 uppercase tracking-wider">
               {brandSubtitle}

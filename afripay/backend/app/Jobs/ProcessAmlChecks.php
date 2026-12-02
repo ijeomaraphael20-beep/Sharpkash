@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
  * ProcessAmlChecks
  *
  * Asynchronous compliance worker that evaluates a transaction against
- * AfriPay's CBN/NFIU Anti-Money Laundering rules via `AmlService::monitorTransaction`.
+ * SharpKash's CBN/NFIU Anti-Money Laundering rules via `AmlService::monitorTransaction`.
  * Records any compliance flags onto the transaction's metadata for human review
  * without auto-blocking completed customer funds.
  */

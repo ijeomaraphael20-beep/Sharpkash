@@ -44,7 +44,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<{ message?: string; errors?: Record<string, string[]> }>) => {
     const status = error.response?.status
-    const message = error.response?.data?.message || 'Unable to reach AfriPay servers. Please try again.'
+    const message = error.response?.data?.message || 'Unable to reach SharpKash servers. Please try again.'
 
     if (status === 401) {
       localStorage.removeItem('afripay_token')
