@@ -1,0 +1,12 @@
+---
+deployment:
+  tasks:
+    # 1. Ensure writable Laravel runtime directories
+    - /bin/chmod -R 775 afripay/backend/storage afripay/backend/bootstrap/cache
+
+    # 2. Install PHP dependencies & optimize Laravel if composer & .env are present
+    - /bin/bash -lc 'cd afripay/backend && if command -v composer >/dev/null 2>&1; then composer install --no-dev --optimize-autoloader --no-interaction; fi'
+    - /bin/bash -lc 'cd afripay/backend && if [ -f .env ]; then php artisan config:clear && php artisan migrate --force && php artisan config:cache && php artisan route:cache; fi'
+
+    # 3. Build React frontend (when Node/npm is available on cPanel) and deploy to ~/public_html
+    - /bin/bash -lc 'cd afripay/frontend && if command -v npm >/dev/null 2>&1; then npm ci && npm run build; fi && if [ -d dist ]; then /bin/cp -R dist/. "$HOME/public_html/"; fi'
