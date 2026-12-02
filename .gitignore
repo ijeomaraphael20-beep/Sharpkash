@@ -14,8 +14,9 @@
 vendor/
 node_modules/
 
-# Build outputs
+# Build outputs (keep afripay/frontend/dist tracked for 1-command Git deployment on GO54)
 dist/
+!afripay/frontend/dist/
 build/
 .vite/
 *.zip
