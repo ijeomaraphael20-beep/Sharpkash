@@ -31,7 +31,10 @@ if [ -f .env ]; then
 fi
 
 "$PHP_BIN" artisan migrate --force
+"$PHP_BIN" artisan db:seed --class=TelecomProvidersSeeder --force || true
+"$PHP_BIN" artisan db:seed --class=BillCategoriesSeeder --force || true
 "$PHP_BIN" artisan config:clear
+"$PHP_BIN" artisan route:clear
 "$PHP_BIN" artisan config:cache
 "$PHP_BIN" artisan route:cache
 

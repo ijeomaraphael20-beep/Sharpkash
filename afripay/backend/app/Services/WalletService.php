@@ -673,4 +673,106 @@ class WalletService
             return $tx;
         });
     }
+
+    /**
+     * Atomic self-wallet currency conversion (e.g. NGN <-> USD / USDT) using double-entry ledger.
+     */
+    public function convert(
+        User $user,
+        string $fromCurrency,
+        string $toCurrency,
+        string $amount,
+        string $idempotencyKey
+    ): Transaction {
+        $from = strtoupper(trim($fromCurrency));
+        $to   = strtoupper(trim($toCurrency));
+
+        if ($from === $to) {
+            throw new InvalidArgumentException('Choose two different currencies for a self-swap, or enter a recipient email/phone.');
+        }
+
+        $amt = $this->ledgerService->normalizeAmount($amount);
+        if (bccomp($amt, '0', self::SCALE) <= 0) {
+            throw new InvalidArgumentException('Conversion amount must be positive.');
+        }
+
+        $existing = Transaction::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        // USD-anchored FX reference rates (1 USD = X currency)
+        $perUsd = [
+            'USD'  => '1.00000000',
+            'USDT' => '1.00000000',
+            'NGN'  => '1580.00000000',
+            'GBP'  => '0.79000000',
+            'EUR'  => '0.92000000',
+            'GHS'  => '15.50000000',
+            'KES'  => '129.00000000',
+            'ZAR'  => '18.20000000',
+        ];
+
+        if (!isset($perUsd[$from]) || !isset($perUsd[$to])) {
+            throw new InvalidArgumentException("Currency conversion from {$from} to {$to} is not currently supported.");
+        }
+
+        $usdValue       = bcdiv($amt, $perUsd[$from], self::SCALE);
+        $convertedRaw   = bcmul($usdValue, $perUsd[$to], self::SCALE);
+        $feePct         = (string) config('fintech.fees.fx_spread_percentage', 0.5);
+        $fee            = bcdiv(bcmul($amt, $feePct, self::SCALE), '100', self::SCALE);
+        $convertedAmt   = $this->ledgerService->normalizeAmount($convertedRaw);
+        $sourceWallet   = $this->getOrCreateWallet($user, $from);
+        $targetWallet   = $this->getOrCreateWallet($user, $to);
+        $reference      = 'FXC-' . strtoupper(Str::random(12));
+
+        return DB::transaction(function () use ($user, $sourceWallet, $targetWallet, $from, $to, $amt, $fee, $convertedAmt, $reference, $idempotencyKey) {
+            $tx = $this->transactionService->create([
+                'user_id'         => $user->id,
+                'type'            => 'transfer',
+                'status'          => 'completed',
+                'amount'          => $amt,
+                'fee'             => $fee,
+                'net_amount'      => $convertedAmt,
+                'currency_code'   => $from,
+                'description'     => "Converted {$from} to {$to} ({$convertedAmt} {$to})",
+                'reference'       => $reference,
+                'idempotency_key' => $idempotencyKey,
+                'from_wallet_id'  => $sourceWallet->id,
+                'to_wallet_id'    => $targetWallet->id,
+                'metadata'        => [
+                    'conversion'       => true,
+                    'from_currency'    => $from,
+                    'to_currency'      => $to,
+                    'converted_amount' => $convertedAmt,
+                ],
+            ]);
+
+            $this->debitWallet(
+                $sourceWallet,
+                $amt,
+                $fee,
+                $tx,
+                "AST-FX-{$from}",
+                "FX Liquidity Settlement ({$from})",
+                "FX conversion debit {$reference}"
+            );
+
+            $this->creditWallet(
+                $targetWallet,
+                $convertedAmt,
+                $tx,
+                "AST-FX-{$to}",
+                "FX Liquidity Settlement ({$to})",
+                "FX conversion credit {$reference}"
+            );
+
+            $tx->completed_at = now();
+            $tx->save();
+
+            event(new TransactionCompleted($tx));
+
+            return $tx;
+        });
+    }
 }

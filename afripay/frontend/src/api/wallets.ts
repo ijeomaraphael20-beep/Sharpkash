@@ -11,7 +11,16 @@ export const walletsApi = {
   fund: (payload: { currency: string; amount: number; payment_method: string }) =>
     apiClient.post<ApiResponse<{ payment_link?: string; reference: string }>>('/wallets/fund', payload),
 
-  withdraw: (payload: { currency: string; amount: number; bank_account_id: string; pin?: string }) =>
+  withdraw: (payload: {
+    currency: string
+    amount: number
+    bank_account_id?: string
+    bank_code?: string
+    bank_name?: string
+    account_number?: string
+    account_name?: string
+    pin?: string
+  }) =>
     apiClient.post<ApiResponse<Transaction>>('/wallets/withdraw', payload),
 
   transfer: (payload: { from_currency: string; to_currency: string; amount: number; recipient?: string }) =>

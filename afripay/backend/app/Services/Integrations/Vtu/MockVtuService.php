@@ -84,6 +84,11 @@ class MockVtuService implements VtuProviderInterface
     public function getDataPackages(string $providerCode): array
     {
         $code = strtolower(trim($providerCode));
+        if ($code === 'etisalat' || $code === '9mobile-ng') {
+            $code = '9mobile';
+        } elseif (str_ends_with($code, '-ng')) {
+            $code = substr($code, 0, -3);
+        }
 
         $catalog = [
             'mtn' => [
@@ -142,17 +147,35 @@ class MockVtuService implements VtuProviderInterface
      */
     public function purchaseData(array $data): array
     {
-        $code = strtolower((string) ($data['provider_code'] ?? 'mtn'));
+        $code = strtolower(trim((string) ($data['provider_code'] ?? 'mtn')));
+        if ($code === 'etisalat' || $code === '9mobile-ng') {
+            $code = '9mobile';
+        } elseif (str_ends_with($code, '-ng')) {
+            $code = substr($code, 0, -3);
+        }
+
         $packages = $this->getDataPackages($code);
-        $selected = collect($packages)->firstWhere('id', (string) $data['package_id']);
+        $packageId = (string) ($data['package_id'] ?? '');
+        $selected = collect($packages)->firstWhere('id', $packageId);
 
         if ($selected === null) {
-            throw new IntegrationException(
-                "Data package '{$data['package_id']}' not found for provider '{$code}'.",
-                'mock_vtu',
-                'PACKAGE_NOT_FOUND',
-                404
-            );
+            // Support seeded database package codes (e.g. airtel-1gb-7d, glo-3.9gb-30d, 9mobile-1.5gb-30d)
+            if ($packageId !== '' && str_starts_with(strtolower($packageId), $code . '-')) {
+                $selected = [
+                    'id'       => $packageId,
+                    'name'     => strtoupper($code) . ' ' . strtoupper($packageId),
+                    'size'     => strtoupper($packageId),
+                    'price'    => (float) ($data['amount'] ?? 500.0),
+                    'validity' => '30 days',
+                ];
+            } else {
+                throw new IntegrationException(
+                    "Data package '{$packageId}' not found for provider '{$code}'.",
+                    'mock_vtu',
+                    'PACKAGE_NOT_FOUND',
+                    404
+                );
+            }
         }
 
         $reference = (string) ($data['reference'] ?? ('MOCK_DATA_' . strtoupper(Str::random(10))));

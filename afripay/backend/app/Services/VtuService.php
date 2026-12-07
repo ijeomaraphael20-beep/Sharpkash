@@ -50,8 +50,13 @@ class VtuService
                 if (is_numeric($networkOrProviderId)) {
                     $q->where('id', (int) $networkOrProviderId);
                 } else {
-                    $q->where('slug', strtolower($networkOrProviderId))
-                      ->orWhere('network_code', strtolower($networkOrProviderId));
+                    $key = strtolower(trim($networkOrProviderId));
+                    $aliases = [$key, "{$key}-ng"];
+                    if ($key === '9mobile') {
+                        $aliases[] = 'etisalat';
+                    }
+                    $q->whereIn('slug', $aliases)
+                      ->orWhereIn('network_code', $aliases);
                 }
             });
         }
@@ -300,9 +305,13 @@ class VtuService
         }
 
         $slug = strtolower(trim($identifier));
-        $provider = $query->where(function ($q) use ($slug) {
-            $q->where('slug', $slug)
-              ->orWhere('network_code', $slug)
+        $aliases = [$slug, "{$slug}-ng"];
+        if ($slug === '9mobile') {
+            $aliases[] = 'etisalat';
+        }
+        $provider = $query->where(function ($q) use ($slug, $aliases) {
+            $q->whereIn('slug', $aliases)
+              ->orWhereIn('network_code', $aliases)
               ->orWhereRaw('LOWER(name) = ?', [$slug]);
         })->first();
 

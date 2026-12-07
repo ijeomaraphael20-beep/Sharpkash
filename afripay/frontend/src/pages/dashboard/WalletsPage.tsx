@@ -20,6 +20,17 @@ import { formatCurrency, formatDate, exportToCsv } from '../../utils/format'
 import { getApiErrorMessage } from '../../utils/errors'
 import { toast } from '../../hooks/useToast'
 
+const NIGERIAN_BANKS = [
+  { value: '044', label: 'Access Bank' },
+  { value: '058', label: 'Guaranty Trust Bank (GTBank)' },
+  { value: '057', label: 'Zenith Bank' },
+  { value: '011', label: 'First Bank of Nigeria' },
+  { value: '033', label: 'United Bank for Africa (UBA)' },
+  { value: '50211', label: 'Kuda Microfinance Bank' },
+  { value: '999992', label: 'OPay Digital Services' },
+  { value: '999991', label: 'PalmPay' },
+]
+
 const WalletsPage: React.FC = () => {
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -41,8 +52,16 @@ const WalletsPage: React.FC = () => {
   })
 
   const [fundForm, setFundForm] = useState({ currency: 'NGN', amount: '50000', payment_method: 'bank_transfer' })
-  const [withdrawForm, setWithdrawForm] = useState({ currency: 'NGN', amount: '25000', bank_account_id: '' })
-  const [transferForm, setTransferForm] = useState({ from_currency: 'NGN', to_currency: 'USD', amount: '158000', recipient: '' })
+  const [withdrawForm, setWithdrawForm] = useState({
+    currency: 'NGN',
+    amount: '5000',
+    bank_account_id: '',
+    bank_code: '058',
+    account_number: '',
+    account_name: '',
+  })
+  const [useNewBank, setUseNewBank] = useState(false)
+  const [transferForm, setTransferForm] = useState({ from_currency: 'NGN', to_currency: 'USD', amount: '15800', recipient: '' })
 
   useEffect(() => {
     const state = location.state as { action?: 'fund' | 'withdraw' | 'transfer' } | null
@@ -99,21 +118,42 @@ const WalletsPage: React.FC = () => {
   const handleWithdraw = async (e: React.FormEvent) => {
     e.preventDefault()
     setModalError(null)
-    if (!withdrawForm.bank_account_id) {
-      setModalError('Please link and select a destination bank account in Settings first.')
+    const bankAccountsList = banksQuery.data ?? []
+    const enteringBankDirectly = useNewBank || bankAccountsList.length === 0
+
+    if (!enteringBankDirectly && !withdrawForm.bank_account_id) {
+      setModalError('Please select a destination bank account.')
       return
     }
+    if (enteringBankDirectly && withdrawForm.account_number.replace(/\D/g, '').length !== 10) {
+      setModalError('Enter a valid 10-digit NUBAN account number.')
+      return
+    }
+
     setLoading(true)
     const amt = Number(withdrawForm.amount)
     try {
-      const res = await walletsApi.withdraw({
-        currency: withdrawForm.currency,
-        amount: amt,
-        bank_account_id: withdrawForm.bank_account_id,
-      })
+      const selectedBank = NIGERIAN_BANKS.find((b) => b.value === withdrawForm.bank_code)
+      const res = await walletsApi.withdraw(
+        enteringBankDirectly
+          ? {
+              currency: withdrawForm.currency,
+              amount: amt,
+              bank_code: withdrawForm.bank_code,
+              bank_name: selectedBank?.label ?? 'Nigerian Bank',
+              account_number: withdrawForm.account_number.replace(/\D/g, ''),
+              account_name: withdrawForm.account_name.trim() || undefined,
+            }
+          : {
+              currency: withdrawForm.currency,
+              amount: amt,
+              bank_account_id: withdrawForm.bank_account_id,
+            }
+      )
       const tx = res.data.data
       queryClient.invalidateQueries({ queryKey: ['wallets'] })
       queryClient.invalidateQueries({ queryKey: ['transactions'] })
+      queryClient.invalidateQueries({ queryKey: ['bank-accounts'] })
       toast.success(
         'Withdrawal Submitted',
         res.data.message || `Ref ${tx.reference}: ${formatCurrency(tx.amount, tx.currency)} (${tx.status}).`
@@ -188,6 +228,14 @@ const WalletsPage: React.FC = () => {
           { value: 'USD', label: 'USD Wallet' },
           { value: 'USDT', label: 'USDT Wallet' },
         ]
+
+  const targetCurrencyOptions = ['NGN', 'USD', 'USDT', 'GBP', 'EUR', 'GHS', 'KES'].map((code) => {
+    const existing = wallets.find((w) => w.currency === code)
+    return {
+      value: code,
+      label: existing ? `${code} — ${formatCurrency(existing.available_balance, code)}` : `${code} Wallet`,
+    }
+  })
 
   return (
     <div className="space-y-6">
@@ -351,16 +399,60 @@ const WalletsPage: React.FC = () => {
             onChange={(e) => setWithdrawForm({ ...withdrawForm, currency: e.target.value })}
             options={currencyOptions}
           />
-          <Select
-            label="Destination Bank Account"
-            value={withdrawForm.bank_account_id}
-            onChange={(e) => setWithdrawForm({ ...withdrawForm, bank_account_id: e.target.value })}
-            placeholder={bankAccounts.length === 0 ? 'No linked bank accounts' : 'Select bank account'}
-            options={bankAccounts.map((b) => ({
-              value: b.id,
-              label: `${b.bank_name} — ${b.account_number} (${b.account_name})`,
-            }))}
-          />
+          {bankAccounts.length > 0 && !useNewBank ? (
+            <div className="space-y-1.5">
+              <Select
+                label="Destination Bank Account"
+                value={withdrawForm.bank_account_id}
+                onChange={(e) => setWithdrawForm({ ...withdrawForm, bank_account_id: e.target.value })}
+                options={bankAccounts.map((b) => ({
+                  value: String(b.id),
+                  label: `${b.bank_name} — ${b.account_number} (${b.account_name})`,
+                }))}
+              />
+              <button
+                type="button"
+                onClick={() => setUseNewBank(true)}
+                className="text-xs font-semibold text-brand-accent hover:underline"
+              >
+                + Withdraw to a different bank account
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-brand-primary uppercase">Destination Bank Details</span>
+                {bankAccounts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setUseNewBank(false)}
+                    className="text-xs font-semibold text-brand-accent hover:underline"
+                  >
+                    Use saved bank
+                  </button>
+                )}
+              </div>
+              <Select
+                label="Bank"
+                value={withdrawForm.bank_code}
+                onChange={(e) => setWithdrawForm({ ...withdrawForm, bank_code: e.target.value })}
+                options={NIGERIAN_BANKS}
+              />
+              <Input
+                label="Account Number (10 digits)"
+                value={withdrawForm.account_number}
+                onChange={(e) => setWithdrawForm({ ...withdrawForm, account_number: e.target.value })}
+                placeholder="0123456789"
+                required
+              />
+              <Input
+                label="Account Name (Optional)"
+                value={withdrawForm.account_name}
+                onChange={(e) => setWithdrawForm({ ...withdrawForm, account_name: e.target.value })}
+                placeholder="Recipient full name"
+              />
+            </div>
+          )}
           <Input
             label="Withdrawal Amount"
             type="number"
@@ -391,14 +483,14 @@ const WalletsPage: React.FC = () => {
               label="To"
               value={transferForm.to_currency}
               onChange={(e) => setTransferForm({ ...transferForm, to_currency: e.target.value })}
-              options={currencyOptions}
+              options={targetCurrencyOptions}
             />
           </div>
           <Input
-            label="Recipient SharpKash Tag / Email (Optional for self-swap)"
+            label="Recipient Email / Phone (Leave blank to convert between your own wallets)"
             value={transferForm.recipient}
             onChange={(e) => setTransferForm({ ...transferForm, recipient: e.target.value })}
-            placeholder="@username or email@example.com"
+            placeholder="email@example.com or +23480..."
           />
           <Input
             label="Amount"
@@ -409,7 +501,7 @@ const WalletsPage: React.FC = () => {
             required
           />
           <Button type="submit" fullWidth loading={loading}>
-            Execute Transfer
+            {transferForm.recipient.trim() ? 'Send Transfer' : `Convert ${transferForm.from_currency} → ${transferForm.to_currency}`}
           </Button>
         </form>
       </Modal>

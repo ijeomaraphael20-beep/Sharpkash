@@ -153,23 +153,58 @@ class WalletController extends Controller
         $validated = $request->validate([
             'currency'        => ['sometimes', 'string', 'max:10'],
             'from_currency'   => ['sometimes', 'string', 'max:10'],
-            'amount'          => ['required', 'numeric', 'min:10', 'max:10000000'],
-            'recipient'       => ['required_without_all:recipient_email,recipient_id', 'nullable', 'string'],
-            'recipient_email' => ['required_without_all:recipient,recipient_id', 'nullable', 'email'],
-            'recipient_id'    => ['required_without_all:recipient,recipient_email', 'nullable', 'integer'],
+            'to_currency'     => ['sometimes', 'nullable', 'string', 'max:10'],
+            'amount'          => ['required', 'numeric', 'min:1', 'max:10000000'],
+            'recipient'       => ['nullable', 'string'],
+            'recipient_email' => ['nullable', 'email'],
+            'recipient_id'    => ['nullable', 'integer'],
             'narration'       => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
+
+        $fromCurrency   = strtoupper((string) ($validated['currency'] ?? $validated['from_currency'] ?? 'NGN'));
+        $toCurrency     = !empty($validated['to_currency']) ? strtoupper((string) $validated['to_currency']) : null;
+        $hasRecipient   = !empty($validated['recipient_id'])
+            || trim((string) ($validated['recipient'] ?? '')) !== ''
+            || trim((string) ($validated['recipient_email'] ?? '')) !== '';
+        $idempotencyKey = $request->header('X-Idempotency-Key', (string) Str::uuid());
+
+        // Self-swap currency conversion when recipient is omitted and currencies differ
+        if (!$hasRecipient && $toCurrency && $toCurrency !== $fromCurrency) {
+            try {
+                $tx = $this->walletService->convert(
+                    $request->user(),
+                    $fromCurrency,
+                    $toCurrency,
+                    (string) $validated['amount'],
+                    $idempotencyKey
+                );
+
+                return $this->success(new TransactionResource($tx), "Converted {$fromCurrency} to {$toCurrency} successfully.");
+            } catch (\Throwable $e) {
+                return $this->error($e->getMessage(), 422);
+            }
+        }
+
+        if (!$hasRecipient) {
+            return $this->error(
+                'Enter a recipient email/phone, or pick two different currencies (e.g. NGN to USD) to convert between your wallets.',
+                422,
+                null,
+                'RECIPIENT_REQUIRED'
+            );
+        }
 
         $recipient = null;
         if (!empty($validated['recipient_id'])) {
             $recipient = User::find((int) $validated['recipient_id']);
         }
         if (!$recipient) {
-            $recipientIdentifier = trim((string) ($validated['recipient'] ?? $validated['recipient_email'] ?? ''));
+            $recipientIdentifier = ltrim(trim((string) ($validated['recipient'] ?? $validated['recipient_email'] ?? '')), '@');
             if ($recipientIdentifier !== '') {
                 $recipient = User::where('email', strtolower($recipientIdentifier))
                     ->orWhere('phone', $recipientIdentifier)
                     ->orWhere('uuid', $recipientIdentifier)
+                    ->orWhere('referral_code', strtoupper($recipientIdentifier))
                     ->first();
             }
         }
@@ -178,14 +213,11 @@ class WalletController extends Controller
             return $this->error('Recipient account not found.', 404, null, 'RECIPIENT_NOT_FOUND');
         }
 
-        $currency       = $validated['currency'] ?? $validated['from_currency'] ?? 'NGN';
-        $idempotencyKey = $request->header('X-Idempotency-Key', (string) Str::uuid());
-
         try {
             $tx = $this->walletService->transfer(
                 $request->user(),
                 $recipient,
-                $currency,
+                $fromCurrency,
                 (string) $validated['amount'],
                 $idempotencyKey,
                 $validated['narration'] ?? null
