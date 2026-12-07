@@ -47,7 +47,7 @@ const BuyForm: React.FC<BuyFormProps> = ({ assets, ngnPerUsd = 1580, onSuccess }
     }
     setLoading(true)
     try {
-      const res = await cryptoApi.buy({ asset: symbol, amount: estimatedCrypto, currency: 'NGN' })
+      const res = await cryptoApi.buy({ asset: symbol, amount: parsedAmount, currency: 'NGN' })
       const order = res.data.data
       queryClient.invalidateQueries({ queryKey: ['wallets'] })
       queryClient.invalidateQueries({ queryKey: ['transactions'] })

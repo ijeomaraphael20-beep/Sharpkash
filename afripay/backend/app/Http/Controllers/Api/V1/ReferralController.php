@@ -17,12 +17,34 @@ class ReferralController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user      = $request->user();
-        $paginator = Referral::with('referee:id,first_name,last_name,email,created_at', 'rewards')
+        $stats     = $this->referralService->getStats($user);
+        $referrals = Referral::with('referee:id,first_name,last_name,email,created_at', 'rewards')
             ->where('referrer_id', $user->id)
             ->latest()
-            ->paginate((int) $request->input('per_page', 15));
+            ->get()
+            ->map(function (Referral $ref) {
+                $rewardSum = (float) $ref->rewards->where('status', 'credited')->sum('amount');
+                return [
+                    'id'              => (string) $ref->id,
+                    'referred_user'   => $ref->referee?->full_name ?? $ref->referee?->email ?? 'SharpKash User',
+                    'email'           => $ref->referee?->email ?? '',
+                    'status'          => $ref->status,
+                    'reward_amount'   => $rewardSum,
+                    'currency'        => 'NGN',
+                    'created_at'      => $ref->created_at?->toIso8601String(),
+                ];
+            });
 
-        return $this->paginated($paginator);
+        return $this->success([
+            'referral_code'        => $stats['referral_code'],
+            'referral_link'        => $stats['referral_link'],
+            'total_referrals'      => $stats['total_referrals'],
+            'successful_referrals' => $stats['successful'],
+            'pending_referrals'    => $stats['pending'],
+            'total_earned'         => (float) $stats['total_earned'],
+            'currency'             => $stats['currency'],
+            'referrals'            => $referrals,
+        ]);
     }
 
     public function stats(Request $request): JsonResponse

@@ -56,19 +56,24 @@ class AuthController extends Controller
             $referrer = User::where('referral_code', strtoupper($validated['referral_code']))->first();
         }
 
-        $user = DB::transaction(function () use ($validated, $countryId, $referrer) {
+        $sandboxAutoVerify = !app()->runningUnitTests()
+            && (bool) config('fintech.sandbox_mode', false)
+            && config('mail.default') === 'log';
+
+        $user = DB::transaction(function () use ($validated, $countryId, $referrer, $sandboxAutoVerify) {
             $user = User::create([
-                'uuid'          => (string) Str::uuid(),
-                'first_name'    => trim($validated['first_name']),
-                'last_name'     => trim($validated['last_name']),
-                'email'         => strtolower(trim($validated['email'])),
-                'phone'         => trim($validated['phone']),
-                'country_id'    => $countryId,
-                'password'      => Hash::make($validated['password']),
-                'referred_by'   => $referrer?->id,
-                'status'        => 'active',
-                'kyc_level'     => 0,
-                'is_admin'      => false,
+                'uuid'              => (string) Str::uuid(),
+                'first_name'        => trim($validated['first_name']),
+                'last_name'         => trim($validated['last_name']),
+                'email'             => strtolower(trim($validated['email'])),
+                'phone'             => trim($validated['phone']),
+                'country_id'        => $countryId,
+                'password'          => Hash::make($validated['password']),
+                'referred_by'       => $referrer?->id,
+                'status'            => 'active',
+                'kyc_level'         => 0,
+                'is_admin'          => false,
+                'email_verified_at' => $sandboxAutoVerify ? now() : null,
             ]);
 
             $user->profile()->create([
@@ -230,6 +235,21 @@ class AuthController extends Controller
             return $this->success(null, 'Email is already verified.');
         }
 
+        if (
+            !app()->runningUnitTests()
+            && (bool) config('fintech.sandbox_mode', false)
+            && config('mail.default') === 'log'
+        ) {
+            if ($user->markEmailAsVerified()) {
+                event(new Verified($user));
+            }
+
+            return $this->success(
+                ['email_verified' => true],
+                'Email verified automatically (sandbox mode).'
+            );
+        }
+
         $user->sendEmailVerificationNotification();
 
         return $this->success(null, 'Verification email sent.');
@@ -299,7 +319,7 @@ class AuthController extends Controller
         return $this->success([
             'secret'         => $secret,
             'recovery_codes' => $recoveryCodes,
-            'otpauth_url'    => "otpauth://totp/AfriPay:{$user->email}?secret={$secret}&issuer=AfriPay",
+            'otpauth_url'    => "otpauth://totp/SharpKash:{$user->email}?secret={$secret}&issuer=SharpKash",
         ], 'Two-factor authentication enabled.');
     }
 

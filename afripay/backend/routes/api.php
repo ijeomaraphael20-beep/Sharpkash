@@ -117,12 +117,12 @@ Route::prefix('v1')->group(function () {
             Route::get('documents',        [KycController::class, 'documents']);
         });
 
-        // Wallets (read-only views accessible immediately after registration; financial mutations require verified email + KYC)
+        // Wallets (read-only views accessible immediately after registration; withdrawals/transfers require verified email + KYC)
         Route::prefix('wallets')->group(function () {
             Route::get('/',                      [WalletController::class, 'index']);
             Route::get('transactions',           [WalletController::class, 'transactions']);
             Route::get('statement',              [WalletController::class, 'statement']);
-            Route::post('fund',                  [WalletController::class, 'fund'])->middleware(['verified', 'kyc:1', 'idempotency']);
+            Route::post('fund',                  [WalletController::class, 'fund'])->middleware(['verified', 'idempotency']);
             Route::post('withdraw',              [WalletController::class, 'withdraw'])->middleware(['verified', 'kyc:1', 'idempotency']);
             Route::post('transfer',              [WalletController::class, 'transfer'])->middleware(['verified', 'kyc:1', 'idempotency']);
             Route::get('{walletId}/balance',     [WalletController::class, 'balance']);
@@ -136,52 +136,52 @@ Route::prefix('v1')->group(function () {
             Route::get('{reference}',    [TransactionController::class, 'show']);
         });
 
-        // Crypto
-        Route::prefix('crypto')->middleware(['verified', 'kyc:1'])->group(function () {
-            Route::post('buy',              [CryptoController::class, 'buy'])->middleware('idempotency');
-            Route::post('sell',             [CryptoController::class, 'sell'])->middleware('idempotency');
-            Route::get('orders',            [CryptoController::class, 'orders']);
-            Route::get('orders/{reference}', [CryptoController::class, 'order']);
-            Route::get('deposit-address',   [CryptoController::class, 'depositAddress']);
-            Route::post('deposit/address',  [CryptoController::class, 'depositAddress']);
-            Route::post('withdraw',         [CryptoController::class, 'withdraw'])->middleware('idempotency');
-            Route::get('portfolio',         [CryptoController::class, 'portfolio']);
+        // Crypto (read-only portfolio/orders accessible immediately; trades & withdrawals require verified email + KYC)
+        Route::prefix('crypto')->group(function () {
+            Route::get('orders',              [CryptoController::class, 'orders']);
+            Route::get('orders/{reference}',  [CryptoController::class, 'order']);
+            Route::get('portfolio',           [CryptoController::class, 'portfolio']);
+            Route::get('deposit-address',     [CryptoController::class, 'depositAddress'])->middleware(['verified']);
+            Route::post('deposit/address',    [CryptoController::class, 'depositAddress'])->middleware(['verified']);
+            Route::post('buy',                [CryptoController::class, 'buy'])->middleware(['verified', 'kyc:1', 'idempotency']);
+            Route::post('sell',               [CryptoController::class, 'sell'])->middleware(['verified', 'kyc:1', 'idempotency']);
+            Route::post('withdraw',           [CryptoController::class, 'withdraw'])->middleware(['verified', 'kyc:1', 'idempotency']);
         });
 
-        // Flights
-        Route::prefix('flights')->middleware(['verified', 'kyc:1'])->group(function () {
+        // Flights (search & bookings view accessible immediately; booking & cancellation require verified email + KYC)
+        Route::prefix('flights')->group(function () {
             Route::post('search',                       [FlightController::class, 'search']);
-            Route::post('book',                         [FlightController::class, 'book'])->middleware('idempotency');
             Route::get('bookings',                      [FlightController::class, 'bookings']);
             Route::get('bookings/{reference}',          [FlightController::class, 'booking']);
-            Route::post('bookings/{reference}/cancel',  [FlightController::class, 'cancel']);
+            Route::post('book',                         [FlightController::class, 'book'])->middleware(['verified', 'kyc:1', 'idempotency']);
+            Route::post('bookings/{reference}/cancel',  [FlightController::class, 'cancel'])->middleware(['verified', 'kyc:1']);
         });
 
         // Airtime
-        Route::prefix('airtime')->middleware(['verified'])->group(function () {
+        Route::prefix('airtime')->group(function () {
             Route::get('providers', [AirtimeController::class, 'providers']);
-            Route::post('purchase', [AirtimeController::class, 'purchase'])->middleware(['kyc:1', 'idempotency']);
             Route::get('history',   [AirtimeController::class, 'history']);
+            Route::post('purchase', [AirtimeController::class, 'purchase'])->middleware(['verified', 'kyc:1', 'idempotency']);
         });
 
         // Data
-        Route::prefix('data')->middleware(['verified'])->group(function () {
+        Route::prefix('data')->group(function () {
             Route::get('providers',             [DataController::class, 'providers']);
             Route::get('packages',              [DataController::class, 'packages']);
             Route::get('packages/{providerId}', [DataController::class, 'providerPackages']);
-            Route::post('purchase',             [DataController::class, 'purchase'])->middleware(['kyc:1', 'idempotency']);
             Route::get('history',               [DataController::class, 'history']);
+            Route::post('purchase',             [DataController::class, 'purchase'])->middleware(['verified', 'kyc:1', 'idempotency']);
         });
 
         // Bills
-        Route::prefix('bills')->middleware(['verified'])->group(function () {
+        Route::prefix('bills')->group(function () {
             Route::get('categories',             [BillController::class, 'categories']);
             Route::get('providers',              [BillController::class, 'providers']);
             Route::get('providers/{categoryId}', [BillController::class, 'categoryProviders']);
             Route::get('packages',               [BillController::class, 'packages']);
             Route::post('validate',              [BillController::class, 'validateAccount']);
-            Route::post('pay',                   [BillController::class, 'pay'])->middleware(['kyc:1', 'idempotency']);
             Route::get('history',                [BillController::class, 'history']);
+            Route::post('pay',                   [BillController::class, 'pay'])->middleware(['verified', 'kyc:1', 'idempotency']);
         });
 
         // Notifications
@@ -193,11 +193,11 @@ Route::prefix('v1')->group(function () {
         });
 
         // Referrals
-        Route::prefix('referrals')->middleware(['verified'])->group(function () {
+        Route::prefix('referrals')->group(function () {
             Route::get('/',      [ReferralController::class, 'index']);
             Route::get('stats',  [ReferralController::class, 'stats']);
             Route::get('link',   [ReferralController::class, 'link']);
-            Route::post('claim', [ReferralController::class, 'claim'])->middleware('idempotency');
+            Route::post('claim', [ReferralController::class, 'claim'])->middleware(['verified', 'idempotency']);
         });
 
         // Support Tickets

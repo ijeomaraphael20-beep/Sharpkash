@@ -111,7 +111,7 @@ const UsdtWithdrawForm: React.FC<UsdtWithdrawFormProps> = ({
         placeholder="e.g. 100"
         helperText={
           availableUsdt !== undefined
-            ? `Available balance: ${availableUsdt.toLocaleString()} USDT`
+            ? `Available balance: ${(Number(availableUsdt) || 0).toLocaleString()} USDT`
             : 'Balance is verified against your ledger wallet on submit'
         }
         required

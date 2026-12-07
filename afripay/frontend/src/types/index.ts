@@ -13,6 +13,7 @@ export interface User {
   role: 'customer' | 'admin' | 'super_admin'
   referral_code: string
   is_active: boolean
+  email_verified?: boolean
   email_verified_at?: string
   created_at: string
 }
@@ -157,8 +158,9 @@ export interface SupportTicket {
 }
 
 export interface TicketMessage {
-  id: string
-  sender: 'user' | 'support'
+  id: string | number
+  sender?: 'user' | 'support' | { id?: string | number; first_name?: string; last_name?: string; is_admin?: boolean }
+  sender_id?: string | number
   message: string
   created_at: string
 }

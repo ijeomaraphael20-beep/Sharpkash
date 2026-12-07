@@ -5,7 +5,7 @@ export const kycApi = {
   getStatus: () =>
     apiClient.get<ApiResponse<{ level: number; status: string; documents: KycDocument[] }>>('/kyc/status'),
 
-  submitTier1: (payload: { bvn?: string; nin?: string; date_of_birth: string; address: string }) =>
+  submitTier1: (payload: { bvn?: string; nin?: string; date_of_birth?: string; address?: string }) =>
     apiClient.post<ApiResponse<{ status: string }>>('/kyc/submit', payload),
 
   uploadDocument: (formData: FormData) =>

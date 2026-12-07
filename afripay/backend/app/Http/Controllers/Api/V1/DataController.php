@@ -81,6 +81,8 @@ class DataController extends Controller
             'id'         => $p->id,
             'uuid'       => $p->uuid,
             'provider'   => $p->provider?->name,
+            'network'    => strtoupper((string) ($p->provider?->name ?? $p->provider?->slug ?? 'DATA')),
+            'phone'      => $p->phone_number,
             'package'    => $p->package?->name,
             'amount'     => (string) $p->amount,
             'status'     => $p->status,

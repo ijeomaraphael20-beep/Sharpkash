@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Wallet, DollarSign, Bitcoin, ShieldAlert, ArrowRight } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Wallet, DollarSign, Bitcoin, ShieldAlert, Mail, ArrowRight } from 'lucide-react'
 import BalanceCard from '../../components/dashboard/BalanceCard'
 import QuickActions from '../../components/dashboard/QuickActions'
 import RecentTransactions from '../../components/dashboard/RecentTransactions'
@@ -13,14 +14,19 @@ import { useAuth } from '../../hooks/useAuth'
 import { useWallets } from '../../hooks/useWallets'
 import { useTransactions } from '../../hooks/useTransactions'
 import { useCrypto } from '../../hooks/useCrypto'
+import authApi from '../../api/auth'
+import { getApiErrorMessage } from '../../utils/errors'
+import { toast } from '../../hooks/useToast'
 import type { Transaction } from '../../types'
 
 const OverviewPage: React.FC = () => {
+  const queryClient = useQueryClient()
   const { user } = useAuth()
   const walletsQuery = useWallets()
   const txQuery = useTransactions({ per_page: 20 })
   const { assets: cryptoAssetsQuery } = useCrypto()
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null)
+  const [verifyingEmail, setVerifyingEmail] = useState(false)
 
   const wallets = walletsQuery.data ?? []
   const transactions = txQuery.data?.data ?? []
@@ -28,16 +34,16 @@ const OverviewPage: React.FC = () => {
 
   const ngnWallet = wallets.find((w) => w.currency === 'NGN')
   const usdWallet = wallets.find((w) => w.currency === 'USD')
-  const ngnBalance = ngnWallet?.available_balance ?? 0
-  const usdBalance = usdWallet?.available_balance ?? 0
+  const ngnBalance = Number(ngnWallet?.available_balance ?? 0) || 0
+  const usdBalance = Number(usdWallet?.available_balance ?? 0) || 0
 
   const cryptoTotalUsd = useMemo(() => {
-    const priceBySymbol = new Map(cryptoAssets.map((a) => [a.symbol, a.current_price]))
+    const priceBySymbol = new Map(cryptoAssets.map((a) => [a.symbol, Number(a.current_price) || 0]))
     return wallets
       .filter((w) => ['BTC', 'ETH', 'USDT'].includes(w.currency))
       .reduce((sum, w) => {
         const price = w.currency === 'USDT' ? 1 : (priceBySymbol.get(w.currency) ?? 0)
-        return sum + w.available_balance * price
+        return sum + (Number(w.available_balance) || 0) * price
       }, 0)
   }, [wallets, cryptoAssets])
 
@@ -49,14 +55,29 @@ const OverviewPage: React.FC = () => {
       const label = new Date(tx.created_at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })
       const bucket = grouped.get(label) ?? { inflow: 0, outflow: 0 }
       const isCredit = tx.type === 'deposit' || tx.type === 'crypto_sell' || tx.type === 'referral'
-      if (isCredit) bucket.inflow += tx.amount
-      else bucket.outflow += tx.amount
+      const amt = Number(tx.amount) || 0
+      if (isCredit) bucket.inflow += amt
+      else bucket.outflow += amt
       grouped.set(label, bucket)
     }
     return Array.from(grouped.entries()).map(([date, vals]) => ({ date, ...vals }))
   }, [transactions])
 
+  const isEmailUnverified = user !== undefined && user.email_verified === false
   const isUnverified = user !== undefined && user.kyc_status !== 'verified'
+
+  const handleVerifyEmail = async () => {
+    setVerifyingEmail(true)
+    try {
+      const res = await authApi.resendVerification()
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] })
+      toast.success('Email Verification', res.data.message || 'Verification email sent.')
+    } catch (err) {
+      toast.error('Verification Failed', getApiErrorMessage(err, 'Unable to verify email right now.'))
+    } finally {
+      setVerifyingEmail(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -81,6 +102,26 @@ const OverviewPage: React.FC = () => {
           </Link>
         </div>
       </div>
+
+      {/* Email Verification Banner */}
+      {isEmailUnverified && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+              <Mail size={20} />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-brand-primary">Verify Your Email Address</h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Confirm your email ({user?.email}) to activate wallet funding, transfers, bills, and crypto trading.
+              </p>
+            </div>
+          </div>
+          <Button size="sm" loading={verifyingEmail} onClick={handleVerifyEmail} className="flex-shrink-0">
+            Verify Email
+          </Button>
+        </div>
+      )}
 
       {/* KYC Status Banner */}
       {isUnverified && (

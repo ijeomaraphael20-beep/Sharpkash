@@ -8,10 +8,12 @@ PHP_BIN=$([ -x /opt/alt/php83/usr/bin/php ] && echo /opt/alt/php83/usr/bin/php |
 
 echo "==> 1. Pulling latest SharpKash code from GitHub..."
 cd "$REPO_DIR"
-git pull origin main
+git fetch origin main
+git reset --hard origin/main
 
 echo "==> 2. Deploying built React frontend to $PUBLIC_HTML..."
 mkdir -p "$PUBLIC_HTML"
+rm -rf "$PUBLIC_HTML/assets"
 cp -Rf "$REPO_DIR/afripay/frontend/dist/." "$PUBLIC_HTML/"
 
 echo "==> 3. Updating Laravel backend..."

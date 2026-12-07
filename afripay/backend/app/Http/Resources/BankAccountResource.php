@@ -16,8 +16,9 @@ class BankAccountResource extends JsonResource
             'account_number' => $this->masked_account_number,
             'account_name'   => $this->account_name,
             'country_code'   => $this->country_code,
-            'is_verified'    => $this->is_verified,
-            'is_primary'     => $this->is_primary,
+            'is_verified'    => (bool) $this->is_verified,
+            'is_primary'     => (bool) $this->is_primary,
+            'is_default'     => (bool) $this->is_primary,
             'created_at'     => $this->created_at?->toIso8601String(),
         ];
     }

@@ -1,5 +1,6 @@
-export function formatCurrency(amount: number, currency = 'NGN'): string {
-  const safeAmount = Number.isFinite(amount) ? amount : 0
+export function formatCurrency(amount: number | string | null | undefined, currency = 'NGN'): string {
+  const parsed = typeof amount === 'string' ? parseFloat(amount) : Number(amount)
+  const safeAmount = Number.isFinite(parsed) ? parsed : 0
   if (currency === 'BTC' || currency === 'ETH') {
     return `${safeAmount.toFixed(6)} ${currency}`
   }

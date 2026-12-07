@@ -65,7 +65,8 @@ class VtuService
                 'size'           => $pkg->data_allowance,
                 'validity'       => $pkg->validity_days . ' days',
                 'validity_days'  => $pkg->validity_days,
-                'price'          => (string) $pkg->price,
+                'price'          => (float) $pkg->price,
+                'network'        => strtoupper((string) ($pkg->provider?->slug ?? $pkg->provider?->name ?? '')),
                 'provider'       => $pkg->provider?->slug,
                 'provider_name'  => $pkg->provider?->name,
             ])->all();

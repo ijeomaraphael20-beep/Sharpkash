@@ -27,23 +27,26 @@ const SupportPage: React.FC = () => {
     },
   })
 
-  const tickets = ticketsQuery.data ?? []
+  const rawTickets = ticketsQuery.data
+  const tickets: SupportTicket[] = Array.isArray(rawTickets)
+    ? rawTickets
+    : (rawTickets?.data ?? [])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [replyText, setReplyText] = useState('')
   const [sendingReply, setSendingReply] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [newTicket, setNewTicket] = useState({ subject: '', category: 'Wallet & Transfers', description: '' })
+  const [newTicket, setNewTicket] = useState({ subject: '', category: 'transaction', description: '' })
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (!selectedId && tickets.length > 0) {
-      setSelectedId(tickets[0].id)
+      setSelectedId(String(tickets[0].id))
     }
   }, [tickets, selectedId])
 
-  const selectedTicket = tickets.find((t) => t.id === selectedId) ?? tickets[0] ?? null
+  const selectedTicket = tickets.find((t) => String(t.id) === String(selectedId)) ?? tickets[0] ?? null
 
   const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,8 +61,8 @@ const SupportPage: React.FC = () => {
       const res = await supportApi.createTicket(formData)
       const created = res.data.data
       queryClient.invalidateQueries({ queryKey: ['support', 'tickets'] })
-      setSelectedId(created.id)
-      setNewTicket({ subject: '', category: 'Wallet & Transfers', description: '' })
+      setSelectedId(String(created.id))
+      setNewTicket({ subject: '', category: 'transaction', description: '' })
       setAttachmentFile(null)
       setCreateOpen(false)
       toast.success('Ticket Created', res.data.message || `Ticket ${created.id} opened.`)
@@ -151,16 +154,22 @@ const SupportPage: React.FC = () => {
               </div>
 
               <div className="flex-1 p-5 space-y-4 overflow-y-auto max-h-[380px]">
-                {selectedTicket.messages.map((msg) => (
-                  <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                    <div className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm ${msg.sender === 'user' ? 'bg-brand-primary text-white rounded-br-sm' : 'bg-slate-100 text-brand-text rounded-bl-sm'}`}>
-                      <p>{msg.message}</p>
+                {(selectedTicket.messages ?? []).map((msg) => {
+                  const isUserMsg =
+                    typeof msg.sender === 'string'
+                      ? msg.sender === 'user'
+                      : !(msg.sender?.is_admin ?? false)
+                  return (
+                    <div key={msg.id} className={`flex flex-col ${isUserMsg ? 'items-end' : 'items-start'}`}>
+                      <div className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm ${isUserMsg ? 'bg-brand-primary text-white rounded-br-sm' : 'bg-slate-100 text-brand-text rounded-bl-sm'}`}>
+                        <p>{msg.message}</p>
+                      </div>
+                      <span className="text-[11px] text-slate-400 mt-1">
+                        {isUserMsg ? 'You' : 'SharpKash Support'} • {formatDate(msg.created_at)}
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-400 mt-1">
-                      {msg.sender === 'user' ? 'You' : 'SharpKash Support'} • {formatDate(msg.created_at)}
-                    </span>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
 
               <form onSubmit={handleSendReply} className="p-4 border-t border-slate-100 flex gap-2">
@@ -187,12 +196,13 @@ const SupportPage: React.FC = () => {
             value={newTicket.category}
             onChange={(e) => setNewTicket({ ...newTicket, category: e.target.value })}
             options={[
-              { value: 'Wallet & Transfers', label: 'Wallet & Transfers' },
-              { value: 'Crypto & USDT', label: 'Crypto & USDT' },
-              { value: 'Flight Bookings', label: 'Flight Bookings' },
-              { value: 'Bills & Airtime', label: 'Bills & Airtime' },
-              { value: 'KYC & Verification', label: 'KYC & Verification' },
-              { value: 'Account Security', label: 'Account Security' },
+              { value: 'transaction', label: 'Wallet & Transfers' },
+              { value: 'crypto', label: 'Crypto & USDT' },
+              { value: 'flights', label: 'Flight Bookings' },
+              { value: 'bills', label: 'Bills & Airtime' },
+              { value: 'kyc', label: 'KYC & Verification' },
+              { value: 'account', label: 'Account Security' },
+              { value: 'general', label: 'General Inquiry' },
             ]}
           />
           <div>

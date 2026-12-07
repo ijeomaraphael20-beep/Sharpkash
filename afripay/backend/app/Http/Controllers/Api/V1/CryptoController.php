@@ -21,7 +21,32 @@ class CryptoController extends Controller
     public function assets(): JsonResponse
     {
         $assets = CryptoAsset::with('latestRate')->where('is_active', true)->get();
-        return $this->success($assets);
+        $rates  = [];
+        try {
+            $rates = $this->cryptoService->getAllRates();
+        } catch (\Throwable) {
+            // Fall back to latest DB rate if external quote provider is unavailable
+        }
+
+        $enriched = $assets->map(function (CryptoAsset $asset) use ($rates) {
+            $sym     = strtoupper($asset->symbol);
+            $quote   = $rates[$sym] ?? null;
+            $usd     = (float) ($quote['usd'] ?? ($sym === 'USDT' ? 1.0 : ($asset->latestRate ? ((float) $asset->latestRate->market_rate / 1600) : 0)));
+            $ngn     = (float) ($quote['ngn'] ?? ($asset->latestRate?->market_rate ?? ($usd * 1600)));
+            $chgPct  = (float) ($quote['change_24h'] ?? 0);
+            $chgUsd  = round($usd * ($chgPct / 100), 4);
+
+            return array_merge($asset->toArray(), [
+                'current_price'               => $usd,
+                'ngn_price'                   => $ngn,
+                'buy_rate'                    => (float) ($quote['ngn_buy'] ?? $asset->latestRate?->buy_rate ?? $ngn),
+                'sell_rate'                   => (float) ($quote['ngn_sell'] ?? $asset->latestRate?->sell_rate ?? $ngn),
+                'price_change_24h'            => $chgUsd,
+                'price_change_percentage_24h' => $chgPct,
+            ]);
+        });
+
+        return $this->success($enriched);
     }
 
     public function rates(): JsonResponse

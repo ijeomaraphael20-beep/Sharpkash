@@ -1,9 +1,9 @@
 import apiClient from './client'
-import type { ApiResponse, SupportTicket } from '../types'
+import type { ApiResponse, PaginatedResponse, SupportTicket } from '../types'
 
 export const supportApi = {
   getTickets: () =>
-    apiClient.get<ApiResponse<SupportTicket[]>>('/support/tickets'),
+    apiClient.get<ApiResponse<SupportTicket[] | PaginatedResponse<SupportTicket>>>('/support/tickets'),
 
   createTicket: (formData: FormData) =>
     apiClient.post<ApiResponse<SupportTicket>>('/support/tickets', formData, {

@@ -60,10 +60,38 @@ class FlightService
             'ip_address'        => $ipAddress,
         ]);
 
+        $normalizeOffer = static function (array $offer) use ($params): array {
+            $firstSeg = $offer['segments'][0] ?? [];
+            $lastSeg  = !empty($offer['segments']) ? $offer['segments'][count($offer['segments']) - 1] : [];
+            $airline  = is_array($offer['airline'] ?? null)
+                ? ($offer['airline']['name'] ?? 'Airline')
+                : (string) ($offer['airline'] ?? 'Airline');
+            $airlineCode = is_array($offer['airline'] ?? null)
+                ? ($offer['airline']['iata_code'] ?? 'SK')
+                : (string) ($offer['airline_code'] ?? 'SK');
+
+            return array_merge($offer, [
+                'id'              => $offer['id'] ?? $offer['offer_id'] ?? ('FLT_' . Str::random(8)),
+                'airline'         => $airline,
+                'airline_code'    => $airlineCode,
+                'flight_number'   => $offer['flight_number'] ?? ($firstSeg['flight_number'] ?? ($airlineCode . '101')),
+                'origin'          => $offer['origin'] ?? ($firstSeg['origin'] ?? strtoupper($params['origin'])),
+                'destination'     => $offer['destination'] ?? ($lastSeg['destination'] ?? strtoupper($params['destination'])),
+                'departure_time'  => $offer['departure_time'] ?? ($firstSeg['departing_at'] ?? $firstSeg['departure_time'] ?? now()->toIso8601String()),
+                'arrival_time'    => $offer['arrival_time'] ?? ($lastSeg['arriving_at'] ?? $lastSeg['arrival_time'] ?? now()->addHours(2)->toIso8601String()),
+                'duration'        => $offer['duration'] ?? '2h 00m',
+                'cabin_class'     => $offer['cabin_class'] ?? ($params['cabin_class'] ?? 'economy'),
+                'price'           => (float) ($offer['price'] ?? $offer['total_amount'] ?? 0),
+                'currency'        => $offer['currency'] ?? ($params['currency'] ?? 'NGN'),
+                'available_seats' => (int) ($offer['available_seats'] ?? 9),
+                'stops'           => (int) ($offer['stops'] ?? 0),
+            ]);
+        };
+
         return [
             'search_id' => $search->id,
-            'outbound'  => $providerResult['offers'] ?? [],
-            'return'    => $providerResult['return_offers'] ?? [],
+            'outbound'  => array_map($normalizeOffer, $providerResult['offers'] ?? []),
+            'return'    => array_map($normalizeOffer, $providerResult['return_offers'] ?? []),
         ];
     }
 

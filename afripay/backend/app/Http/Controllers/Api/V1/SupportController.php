@@ -16,7 +16,14 @@ class SupportController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = SupportTicket::withCount('messages')
+        $query = SupportTicket::with([
+            'messages' => function ($q) {
+                $q->where('is_internal', false)
+                    ->with('sender:id,first_name,last_name,is_admin')
+                    ->orderBy('created_at');
+            },
+        ])
+            ->withCount('messages')
             ->where('user_id', $request->user()->id)
             ->latest();
 
@@ -29,6 +36,23 @@ class SupportController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        if ($request->filled('category')) {
+            $raw = strtolower(trim((string) $request->input('category')));
+            $categoryMap = [
+                'wallet & transfers' => 'transaction',
+                'crypto & usdt'      => 'crypto',
+                'flight bookings'    => 'flights',
+                'bills & airtime'    => 'bills',
+                'bills & utilities'  => 'bills',
+                'kyc & verification' => 'kyc',
+                'kyc & account'      => 'kyc',
+                'account security'   => 'account',
+            ];
+            if (isset($categoryMap[$raw])) {
+                $request->merge(['category' => $categoryMap[$raw]]);
+            }
+        }
+
         $validated = $request->validate([
             'subject'     => ['required', 'string', 'max:200'],
             'category'    => ['sometimes', 'in:account,transaction,kyc,crypto,flights,bills,technical,general'],
@@ -38,6 +62,7 @@ class SupportController extends Controller
         ]);
 
         $ticket = $this->supportService->createTicket($request->user(), $validated);
+        $ticket->load(['messages' => fn ($q) => $q->with('sender:id,first_name,last_name,is_admin')->orderBy('created_at')]);
 
         return $this->created($ticket, 'Support ticket created successfully.');
     }

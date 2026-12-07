@@ -169,7 +169,7 @@ const BillsPage: React.FC = () => {
                 <div key={item.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-bold text-brand-primary">{item.provider} • {item.category.replace('_', ' ')}</p>
+                      <p className="text-sm font-bold text-brand-primary">{item.provider} • {(item.category ?? 'Utility').replace('_', ' ')}</p>
                       <p className="text-xs text-slate-500">Acct: {item.account_number}</p>
                     </div>
                     <div className="text-right">

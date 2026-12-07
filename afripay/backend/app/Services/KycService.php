@@ -24,8 +24,14 @@ class KycService
         $documents = $user->documents()->latest()->get();
         $levels    = config('fintech.kyc.levels', []);
 
+        $derivedStatus = $user->kyc_level >= 1
+            ? 'verified'
+            : ($latest?->status ?? 'unverified');
+
         return [
-            'current_level'       => $user->kyc_level,
+            'level'               => (int) $user->kyc_level,
+            'status'              => $derivedStatus,
+            'current_level'       => (int) $user->kyc_level,
             'current_level_info'  => $levels[$user->kyc_level] ?? null,
             'latest_verification' => $latest,
             'documents'           => $documents->map(fn ($doc) => [

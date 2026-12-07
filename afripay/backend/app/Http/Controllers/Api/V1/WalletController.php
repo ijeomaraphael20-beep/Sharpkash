@@ -81,10 +81,15 @@ class WalletController extends Controller
                 $validated['callback_url'] ?? null
             );
 
-            // In explicit mock sandbox mode, immediately verify with mock provider and settle ledger
-            if (($validated['provider'] ?? null) === 'mock' && config('fintech.sandbox_mode', env('PLATFORM_SANDBOX_MODE', false))) {
+            // In sandbox mode with mock payment provider, verify and settle deposit into the double-entry ledger immediately
+            $isMockProvider = ($validated['provider'] ?? null) === 'mock'
+                || (config('fintech.sandbox_mode', env('PLATFORM_SANDBOX_MODE', false))
+                    && env('PAYMENT_PROVIDER', 'mock') === 'mock');
+
+            if ($isMockProvider) {
                 $settledTx = $this->walletService->creditDeposit($result['transaction'], $result['reference']);
-                $result['transaction'] = $settledTx;
+                $result['transaction']  = $settledTx;
+                $result['payment_link'] = null;
             }
 
             return $this->created([
@@ -92,7 +97,7 @@ class WalletController extends Controller
                 'payment_link' => $result['payment_link'],
                 'access_code'  => $result['access_code'] ?? null,
                 'transaction'  => new TransactionResource($result['transaction']),
-            ], 'Deposit initialized successfully.');
+            ], $isMockProvider ? 'Sandbox deposit settled to your wallet.' : 'Deposit initialized successfully.');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 422);
         }

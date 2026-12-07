@@ -39,12 +39,12 @@ const CryptoPage: React.FC = () => {
 
   const usdtWallet = wallets.find((w) => w.currency === 'USDT')
   const totalCryptoUsd = useMemo(() => {
-    const priceBySymbol = new Map(assets.map((a) => [a.symbol, a.current_price]))
+    const priceBySymbol = new Map(assets.map((a) => [a.symbol, Number(a.current_price) || 0]))
     return wallets
       .filter((w) => ['BTC', 'ETH', 'USDT'].includes(w.currency))
       .reduce((sum, w) => {
         const price = w.currency === 'USDT' ? 1 : (priceBySymbol.get(w.currency) ?? 0)
-        return sum + w.available_balance * price
+        return sum + (Number(w.available_balance) || 0) * price
       }, 0)
   }, [wallets, assets])
 
@@ -132,7 +132,11 @@ const CryptoPage: React.FC = () => {
           {activeTab === 'buy' && <BuyForm assets={assets} />}
           {activeTab === 'sell' && <SellForm assets={assets} />}
           {activeTab === 'deposit' && <UsdtDepositForm />}
-          {activeTab === 'withdraw' && <UsdtWithdrawForm availableUsdt={usdtWallet?.available_balance} />}
+          {activeTab === 'withdraw' && (
+            <UsdtWithdrawForm
+              availableUsdt={usdtWallet ? Number(usdtWallet.available_balance) || 0 : undefined}
+            />
+          )}
         </div>
 
         {/* Crypto Order History */}
@@ -187,7 +191,7 @@ const CryptoPage: React.FC = () => {
                         {ord.amount} {ord.asset}
                       </td>
                       <td className="py-3 pr-3 font-semibold text-brand-primary">
-                        {formatCurrency(ord.total, 'USD')}
+                        {formatCurrency(ord.total, 'NGN')}
                       </td>
                       <td className="py-3 text-right">
                         <TransactionStatus status={ord.status} />

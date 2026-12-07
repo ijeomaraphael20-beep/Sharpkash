@@ -100,20 +100,55 @@ const SettingsPage: React.FC = () => {
     }
   }
 
-  const handleSubmitKyc = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleResendVerification = async () => {
     setError(null)
     setSubmitting(true)
     try {
-      const fd = new FormData()
-      fd.append('type', kycDocType)
-      fd.append('bvn', bvn.trim())
-      if (docFile) fd.append('document', docFile)
-      await kycApi.uploadDocument(fd)
+      const res = await authApi.resendVerification()
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] })
+      toast.success('Email Verification', res.data.message || 'Verification email sent.')
+    } catch (err) {
+      const msg = getApiErrorMessage(err, 'Unable to verify email right now.')
+      setError(msg)
+      toast.error('Verification Failed', msg)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleSubmitKyc = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    const cleanBvn = bvn.replace(/\D/g, '')
+    if (!cleanBvn && !docFile) {
+      setError('Please enter your 11-digit BVN/NIN or upload an ID document.')
+      return
+    }
+    if (cleanBvn && cleanBvn.length !== 11) {
+      setError('BVN / NIN must be exactly 11 digits.')
+      return
+    }
+    setSubmitting(true)
+    try {
+      let message = 'Your identity details have been submitted for review.'
+      if (cleanBvn) {
+        const kycRes = await kycApi.submitTier1({ bvn: cleanBvn })
+        const status = kycRes.data.data?.status
+        if (status === 'approved') {
+          message = 'Your KYC Tier 1 verification was approved immediately!'
+        }
+      }
+      if (docFile) {
+        const fd = new FormData()
+        fd.append('document_type', kycDocType)
+        fd.append('document', docFile)
+        await kycApi.uploadDocument(fd)
+      }
       queryClient.invalidateQueries({ queryKey: ['kyc', 'status'] })
       queryClient.invalidateQueries({ queryKey: ['auth', 'me'] })
       setDocFile(null)
-      toast.success('KYC Submitted', 'Your identity documents are under compliance review.')
+      setBvn('')
+      toast.success('KYC Submitted', message)
     } catch (err) {
       const msg = getApiErrorMessage(err, 'Unable to submit KYC documents.')
       setError(msg)
@@ -242,6 +277,17 @@ const SettingsPage: React.FC = () => {
 
         {activeTab === 'profile' && (
           <form onSubmit={handleSaveProfile} className="max-w-xl space-y-4">
+            {user && user.email_verified === false && (
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-bold text-amber-900">Email Not Verified</p>
+                  <p className="text-xs text-amber-800">Verify your email address to unlock wallet funding, transfers, bills, and trading.</p>
+                </div>
+                <Button type="button" size="sm" loading={submitting} onClick={handleResendVerification}>
+                  Verify Email Now
+                </Button>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="First Name" value={profile.first_name} onChange={(e) => setProfile({ ...profile, first_name: e.target.value })} required />
               <Input label="Last Name" value={profile.last_name} onChange={(e) => setProfile({ ...profile, last_name: e.target.value })} required />
@@ -265,7 +311,13 @@ const SettingsPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmitKyc} className="space-y-4">
-              <Input label="BVN or NIN (11 Digits)" value={bvn} onChange={(e) => setBvn(e.target.value)} placeholder="222XXXXXXXX" required />
+              <Input
+                label="BVN or NIN (11 Digits)"
+                value={bvn}
+                onChange={(e) => setBvn(e.target.value)}
+                placeholder="12345678901"
+                helperText="Sandbox tip: use an 11-digit BVN starting with 1234 (e.g. 12345678901) for instant Tier 1 approval."
+              />
               <Select
                 label="Government ID Document Type"
                 value={kycDocType}

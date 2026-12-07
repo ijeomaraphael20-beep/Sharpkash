@@ -172,7 +172,7 @@ const FlightsPage: React.FC = () => {
                     <td className="py-3 pr-4 font-mono text-xs font-bold text-brand-primary">{b.booking_reference}</td>
                     <td className="py-3 pr-4 font-medium text-brand-primary">{b.flight_id}</td>
                     <td className="py-3 pr-4 text-xs text-slate-600">
-                      {b.passenger_details.map((p) => `${p.first_name} ${p.last_name}`).join(', ')}
+                      {(b.passenger_details ?? []).map((p) => `${p.first_name} ${p.last_name}`).join(', ') || '—'}
                     </td>
                     <td className="py-3 pr-4 font-bold text-brand-primary">{formatCurrency(b.total_price, 'NGN')}</td>
                     <td className="py-3 pr-4 text-xs text-slate-500">{formatDate(b.created_at)}</td>
