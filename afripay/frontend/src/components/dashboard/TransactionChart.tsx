@@ -65,28 +65,28 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
             <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="inflowGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6B9079" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#6B9079" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="#8FA882" stopOpacity={0.42} />
+                  <stop offset="95%" stopColor="#8FA882" stopOpacity={0.03} />
                 </linearGradient>
                 <linearGradient id="outflowGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#365445" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#365445" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="#1F2D21" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="#1F2D21" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ECE8DD" />
-              <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2DED0" />
+              <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#5E6C5E' }} axisLine={false} tickLine={false} />
               <YAxis
-                tick={{ fontSize: 12, fill: '#64748b' }}
+                tick={{ fontSize: 12, fill: '#5E6C5E' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) => `₦${(Number(v) / 1000).toFixed(0)}k`}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#1E3228',
+                  backgroundColor: '#1F2D21',
                   border: 'none',
                   borderRadius: '12px',
-                  color: '#F7F5EF',
+                  color: '#FAF8F2',
                   fontSize: '12px',
                 }}
                 formatter={(value: unknown) => [`₦${Number(value).toLocaleString()}`, '']}
@@ -95,7 +95,7 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
                 type="monotone"
                 dataKey="inflow"
                 name="Inflow"
-                stroke="#6B9079"
+                stroke="#8FA882"
                 strokeWidth={2.5}
                 fill="url(#inflowGrad)"
               />
@@ -103,7 +103,7 @@ const TransactionChart: React.FC<TransactionChartProps> = ({
                 type="monotone"
                 dataKey="outflow"
                 name="Outflow"
-                stroke="#365445"
+                stroke="#1F2D21"
                 strokeWidth={2}
                 fill="url(#outflowGrad)"
               />

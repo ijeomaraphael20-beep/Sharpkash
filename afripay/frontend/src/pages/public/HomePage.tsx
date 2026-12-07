@@ -156,95 +156,105 @@ const HomePage: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-brand-light">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden gradient-bg text-white">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-accent/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-pulse" />
+      {/* Hero Section — Sorrel Botanical Sage Panel on Warm Off-White Canvas */}
+      <section className="pt-6 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div className="relative overflow-hidden rounded-3xl gradient-bg text-[#FAF8F2] shadow-xl">
+          <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#FAF8F2]/15 rounded-full blur-3xl" />
+          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#1F2D21]/10 rounded-full blur-3xl" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6 animate-slide-up">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
-                <ShieldCheck size={15} />
-                Trusted by 500,000+ Africans across 7 Countries
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1]">
-                Banking Without{' '}
-                <span className="text-gradient">Borders</span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                Africa&apos;s unified financial super-app. Manage NGN &amp; USD wallets, trade BTC/ETH/USDT,
-                book global flights, pay utility bills, and send money across Africa — all from one
-                ultra-secure dashboard.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link to="/register">
-                  <Button size="lg" rightIcon={<ArrowRight size={18} />}>
-                    Create Free Account
-                  </Button>
-                </Link>
-                <Link to="/login">
-                  <Button size="lg" variant="outline" className="!border-white/30 !text-white hover:!bg-white/10">
-                    Sign In to Dashboard
-                  </Button>
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-lg">
-                <div>
-                  <p className="text-2xl font-extrabold text-brand-accent">$1.2B+</p>
-                  <p className="text-xs text-slate-400">Processed Volume</p>
+          <div className="relative px-6 sm:px-10 lg:px-14 py-14 lg:py-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-7 space-y-6 animate-slide-up">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF8F2]/15 border border-[#FAF8F2]/30 text-xs font-semibold text-[#FAF8F2]">
+                  <ShieldCheck size={15} />
+                  Trusted by 500,000+ Africans across 7 Countries
                 </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-white">99.98%</p>
-                  <p className="text-xs text-slate-400">Platform Uptime</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-extrabold text-white">&lt; 5s</p>
-                  <p className="text-xs text-slate-400">Avg. Settlement</p>
-                </div>
-              </div>
-            </div>
 
-            {/* Hero Visual Card */}
-            <div className="lg:col-span-5">
-              <div className="glass rounded-2xl p-6 shadow-2xl space-y-5">
-                <div className="flex items-center justify-between">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-[#FAF8F2]">
+                  Banking Without{' '}
+                  <span className="italic font-semibold text-[#1F2D21]">Borders.</span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-[#FAF8F2]/90 max-w-2xl leading-relaxed">
+                  Africa&apos;s unified financial super-app. Manage NGN &amp; USD wallets, trade BTC/ETH/USDT,
+                  book global flights, pay utility bills, and send money across Africa — all from one
+                  ultra-secure dashboard.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <Link to="/register">
+                    <Button
+                      size="lg"
+                      className="!bg-[#FAF8F2] !text-[#1F2D21] hover:!bg-white shadow-md"
+                      rightIcon={<ArrowRight size={18} />}
+                    >
+                      Create Free Account
+                    </Button>
+                  </Link>
+                  <Link to="/login">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="!border-[#FAF8F2]/60 !text-[#FAF8F2] hover:!bg-[#FAF8F2]/15"
+                    >
+                      Sign In to Dashboard
+                    </Button>
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-3 gap-6 pt-6 border-t border-[#FAF8F2]/25 max-w-lg">
                   <div>
-                    <p className="text-xs text-slate-300 uppercase tracking-wider">Total Portfolio</p>
-                    <p className="text-3xl font-black mt-1">₦4,850,420.00</p>
+                    <p className="text-2xl font-extrabold text-[#FAF8F2]">$1.2B+</p>
+                    <p className="text-xs text-[#FAF8F2]/80">Processed Volume</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-brand-accent/20 text-emerald-300 text-xs font-bold">
-                    +14.8% ↑
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-white/10 rounded-xl p-3.5">
-                    <p className="text-xs text-slate-300">USD Wallet</p>
-                    <p className="text-lg font-bold mt-0.5">$2,140.50</p>
+                  <div>
+                    <p className="text-2xl font-extrabold text-[#FAF8F2]">99.98%</p>
+                    <p className="text-xs text-[#FAF8F2]/80">Platform Uptime</p>
                   </div>
-                  <div className="bg-white/10 rounded-xl p-3.5">
-                    <p className="text-xs text-slate-300">USDT (TRC20)</p>
-                    <p className="text-lg font-bold mt-0.5">1,250.00 USDT</p>
+                  <div>
+                    <p className="text-2xl font-extrabold text-[#FAF8F2]">&lt; 5s</p>
+                    <p className="text-xs text-[#FAF8F2]/80">Avg. Settlement</p>
                   </div>
                 </div>
+              </div>
 
-                <div className="space-y-2.5 pt-2 border-t border-white/10 text-xs">
-                  <div className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2.5">
-                    <span>Flight LOS → LHR Confirmed</span>
-                    <span className="font-bold text-emerald-300">Issued</span>
+              {/* Hero Visual Card — Crisp Warm Off-White Floating Panel */}
+              <div className="lg:col-span-5">
+                <div className="bg-[#FAF8F2] text-[#1F2D21] rounded-2xl p-6 shadow-2xl border border-[#E2DED0] space-y-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-[#5E6C5E] uppercase tracking-wider font-semibold">Total Portfolio</p>
+                      <p className="text-3xl font-black mt-1 text-[#1F2D21]">₦4,850,420.00</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#E8EFE4] text-[#34482E] text-xs font-bold">
+                      +14.8% ↑
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2.5">
-                    <span>BTC Purchase (0.015 BTC)</span>
-                    <span className="font-bold text-emerald-300">Settled</span>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-white border border-[#E2DED0] rounded-xl p-3.5">
+                      <p className="text-xs text-[#5E6C5E]">USD Wallet</p>
+                      <p className="text-lg font-bold mt-0.5 text-[#1F2D21]">$2,140.50</p>
+                    </div>
+                    <div className="bg-white border border-[#E2DED0] rounded-xl p-3.5">
+                      <p className="text-xs text-[#5E6C5E]">USDT (TRC20)</p>
+                      <p className="text-lg font-bold mt-0.5 text-[#1F2D21]">1,250.00 USDT</p>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2.5">
-                    <span>IKEDC Prepaid Token</span>
-                    <span className="font-bold text-emerald-300">Delivered</span>
+
+                  <div className="space-y-2.5 pt-2 border-t border-[#E2DED0] text-xs">
+                    <div className="flex items-center justify-between bg-white border border-[#E2DED0]/80 rounded-lg px-3 py-2.5">
+                      <span className="font-medium text-[#1F2D21]">Flight LOS → LHR Confirmed</span>
+                      <span className="font-bold text-[#48603F]">Issued</span>
+                    </div>
+                    <div className="flex items-center justify-between bg-white border border-[#E2DED0]/80 rounded-lg px-3 py-2.5">
+                      <span className="font-medium text-[#1F2D21]">BTC Purchase (0.015 BTC)</span>
+                      <span className="font-bold text-[#48603F]">Settled</span>
+                    </div>
+                    <div className="flex items-center justify-between bg-white border border-[#E2DED0]/80 rounded-lg px-3 py-2.5">
+                      <span className="font-medium text-[#1F2D21]">IKEDC Prepaid Token</span>
+                      <span className="font-bold text-[#48603F]">Delivered</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -350,18 +360,18 @@ const HomePage: React.FC = () => {
       </section>
 
       {/* Security Trust Section */}
-      <section className="py-20 gradient-bg text-white">
+      <section className="py-20 gradient-bg text-[#FAF8F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent/20 text-emerald-300 text-xs font-semibold mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F2]/15 border border-[#FAF8F2]/25 text-[#FAF8F2] text-xs font-semibold mb-4">
                 <ShieldCheck size={15} />
                 Enterprise Security &amp; Compliance
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
                 Protected by Institutional-Grade Financial Safeguards
               </h2>
-              <p className="text-slate-300 mt-4 leading-relaxed">
+              <p className="text-[#FAF8F2]/90 mt-4 leading-relaxed">
                 Every transaction on SharpKash is recorded in an immutable double-entry ledger, monitored in
                 real time by automated AML/fraud screening, and protected with multi-layer encryption.
               </p>
@@ -372,8 +382,8 @@ const HomePage: React.FC = () => {
                   'Immutable Double-Entry Ledger with Daily Reconciliation',
                   'Hardware-backed 2FA & Biometric Session Protection',
                 ].map((point) => (
-                  <div key={point} className="flex items-center gap-3 text-sm text-slate-200">
-                    <CheckCircle size={18} className="text-brand-accent flex-shrink-0" />
+                  <div key={point} className="flex items-center gap-3 text-sm text-[#FAF8F2]">
+                    <CheckCircle size={18} className="text-[#1F2D21] flex-shrink-0" />
                     <span>{point}</span>
                   </div>
                 ))}
@@ -387,10 +397,10 @@ const HomePage: React.FC = () => {
                 { title: '24/7 SOC', sub: 'Active Fraud Monitoring' },
                 { title: '100% Reserve', sub: 'Fully Backed User Balances' },
               ].map((badge) => (
-                <div key={badge.title} className="glass rounded-xl p-6 text-center">
-                  <ShieldCheck size={32} className="text-brand-accent mx-auto mb-3" />
+                <div key={badge.title} className="bg-[#FAF8F2] text-[#1F2D21] rounded-2xl p-6 text-center shadow-lg">
+                  <ShieldCheck size={32} className="text-[#5E7A53] mx-auto mb-3" />
                   <p className="text-lg font-extrabold">{badge.title}</p>
-                  <p className="text-xs text-slate-300 mt-1">{badge.sub}</p>
+                  <p className="text-xs text-[#5E6C5E] mt-1">{badge.sub}</p>
                 </div>
               ))}
             </div>

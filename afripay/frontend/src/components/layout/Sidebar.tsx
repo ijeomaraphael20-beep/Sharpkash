@@ -28,18 +28,18 @@ const Sidebar: React.FC<SidebarProps> = ({
   footerSlot,
 }) => {
   const renderContent = () => (
-    <div className="flex flex-col h-full bg-brand-primary text-white w-64">
+    <div className="flex flex-col h-full bg-[#FAF8F2] text-[#1F2D21] border-r border-[#E2DED0] w-64">
       {/* Brand header */}
-      <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-[#E2DED0]">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-accent to-emerald-400 flex items-center justify-center shadow-glow">
-            <ShieldCheck size={20} className="text-brand-primary" strokeWidth={2.5} />
+          <div className="w-9 h-9 rounded-xl bg-[#8FA882] flex items-center justify-center shadow-sm">
+            <ShieldCheck size={20} className="text-[#FAF8F2]" strokeWidth={2.4} />
           </div>
           <div>
-            <span className="text-lg font-extrabold tracking-tight block leading-none">
-              Sharp<span className="text-brand-accent">Kash</span>
+            <span className="text-lg font-extrabold tracking-tight block leading-none text-[#1F2D21]">
+              Sharp<span className="text-[#5E7A53]">Kash</span>
             </span>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] text-[#5E6C5E] uppercase tracking-wider">
               {brandSubtitle}
             </span>
           </div>
@@ -47,7 +47,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+          className="lg:hidden p-1.5 rounded-lg text-[#4E5C4E] hover:text-[#1F2D21] hover:bg-[#EBE7DA]"
         >
           <X size={20} />
         </button>
@@ -63,10 +63,10 @@ const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             className={({ isActive }) =>
               clsx(
-                'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+                'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-brand-accent/20 text-brand-accent border-r-2 border-brand-accent'
-                  : 'text-slate-300 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#8FA882] text-[#FAF8F2] shadow-sm font-semibold'
+                  : 'text-[#4E5C4E] hover:text-[#1F2D21] hover:bg-[#E8EFE4]'
               )
             }
           >
@@ -77,12 +77,12 @@ const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Footer slot & logout */}
-      <div className="p-3 border-t border-white/10 space-y-2">
+      <div className="p-3 border-t border-[#E2DED0] space-y-2">
         {footerSlot}
         <button
           type="button"
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-red-300 hover:text-white hover:bg-red-500/20 transition-colors"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 transition-colors"
         >
           <LogOut size={18} />
           <span>Sign Out</span>

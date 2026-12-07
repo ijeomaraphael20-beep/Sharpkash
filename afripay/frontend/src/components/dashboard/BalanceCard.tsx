@@ -15,9 +15,9 @@ interface BalanceCardProps {
 }
 
 const variantStyles = {
-  navy: 'bg-gradient-to-br from-brand-primary via-brand-secondary to-brand-primary text-[#F7F5EF]',
-  emerald: 'bg-gradient-to-br from-brand-accent-dark via-brand-accent to-[#7FA58E] text-[#F7F5EF]',
-  slate: 'bg-[#FFFDF9] text-brand-primary border border-[#E5E2D8]',
+  navy: 'bg-gradient-to-br from-[#94AD87] via-[#86A079] to-[#738E66] text-[#FAF8F2]',
+  emerald: 'bg-gradient-to-br from-[#1F2D21] via-[#2B3E2E] to-[#1F2D21] text-[#FAF8F2]',
+  slate: 'bg-[#FAF8F2] text-[#1F2D21] border border-[#E2DED0]',
 }
 
 const BalanceCard: React.FC<BalanceCardProps> = ({
@@ -53,11 +53,11 @@ const BalanceCard: React.FC<BalanceCardProps> = ({
             </div>
           )}
           <div>
-            <p className={clsx('text-xs font-medium uppercase tracking-wider', isLight ? 'text-slate-500' : 'text-slate-300')}>
+            <p className={clsx('text-xs font-medium uppercase tracking-wider', isLight ? 'text-[#5E6C5E]' : 'text-[#FAF8F2]/85')}>
               {title}
             </p>
             {subtitle && (
-              <p className={clsx('text-[11px] mt-0.5', isLight ? 'text-slate-400' : 'text-slate-400')}>
+              <p className={clsx('text-[11px] mt-0.5', isLight ? 'text-[#7E8A7E]' : 'text-[#FAF8F2]/70')}>
                 {subtitle}
               </p>
             )}

@@ -72,7 +72,7 @@ const DashboardLayout: React.FC = () => {
           user?.role === 'admin' || user?.role === 'super_admin' ? (
             <Link
               to="/admin"
-              className="flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-300 hover:bg-white/20 transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#E8EFE4] text-[#1F2D21] hover:bg-[#D7E4D0] transition-colors"
             >
               <Shield size={15} />
               Switch to Admin Panel
@@ -83,18 +83,18 @@ const DashboardLayout: React.FC = () => {
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-[#FAF8F2]/95 backdrop-blur border-b border-[#E2DED0] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg text-[#4E5C4E] hover:bg-[#EBE7DA]"
               aria-label="Open menu"
             >
               <Menu size={22} />
             </button>
-            <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-[#34482E] bg-[#E8EFE4] border border-[#C8D9BF] px-3 py-1 rounded-full">
+              <span className="w-2 h-2 rounded-full bg-[#77936B] animate-pulse" />
               All Systems Operational
             </div>
           </div>

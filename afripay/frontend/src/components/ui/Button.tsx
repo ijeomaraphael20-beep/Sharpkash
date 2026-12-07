@@ -15,17 +15,17 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-accent hover:bg-emerald-600 text-white shadow-md hover:shadow-lg focus:ring-brand-accent',
-  secondary: 'bg-brand-primary hover:bg-brand-secondary text-white shadow-md hover:shadow-lg focus:ring-brand-primary',
-  ghost: 'bg-transparent hover:bg-gray-100 text-brand-text focus:ring-gray-300',
-  danger: 'bg-red-500 hover:bg-red-600 text-white shadow-md hover:shadow-lg focus:ring-red-500',
-  outline: 'bg-transparent border-2 border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-white focus:ring-brand-accent',
+  primary: 'bg-[#1F2D21] hover:bg-[#344B37] text-[#FAF8F2] shadow-sm hover:shadow-md focus:ring-[#8FA882]',
+  secondary: 'bg-[#8FA882] hover:bg-[#77936B] text-[#FAF8F2] shadow-sm hover:shadow-md focus:ring-[#8FA882]',
+  ghost: 'bg-transparent hover:bg-[#EBE7DA] text-[#1F2D21] focus:ring-[#C8D9BF]',
+  danger: 'bg-red-600 hover:bg-red-700 text-white shadow-sm hover:shadow-md focus:ring-red-500',
+  outline: 'bg-transparent border border-[#1F2D21]/30 text-[#1F2D21] hover:bg-[#1F2D21] hover:text-[#FAF8F2] focus:ring-[#8FA882]',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-sm rounded-md',
-  md: 'px-5 py-2.5 text-sm rounded-lg',
-  lg: 'px-7 py-3.5 text-base rounded-lg',
+  sm: 'px-4 py-1.5 text-sm rounded-full',
+  md: 'px-5 py-2.5 text-sm rounded-full',
+  lg: 'px-7 py-3.5 text-base rounded-full',
 }
 
 const Button: React.FC<ButtonProps> = ({
